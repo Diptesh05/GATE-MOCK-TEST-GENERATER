@@ -1,0 +1,2460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <!-- iPadOS / iOS Full-Screen Home Screen App Support -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="GATE CBT Pro" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>GATE CBT Studio — iPad & Cloud Pro (Dibtesh)</title>
+
+  <!-- PDF.js & jsPDF for high-DPI PDF rendering and multi-page A4 PDF report generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    :root {
+      --navy: #0f172a;
+      --navy-light: #1e293b;
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --tcs-blue: #3b82f6;
+      --tcs-header: #2c629b;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #64748b;
+      --green: #16a34a;
+      --red: #dc2626;
+      --amber: #d97706;
+      --purple: #7c3aed;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    /* Top Navigation Bar (iPadOS Safe-Area Aware) */
+    .topbar {
+      padding-top: var(--safe-top);
+      background: var(--navy);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-left: 14px;
+      padding-right: 14px;
+      min-height: calc(54px + var(--safe-top));
+      border-bottom: 1px solid #334155;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      white-space: nowrap;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 11px;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 4px 0;
+    }
+
+    .nav-tab {
+      background: rgba(255,255,255,0.08);
+      color: #cbd5e1;
+      border: 1px solid rgba(255,255,255,0.12);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+
+    .nav-tab.active {
+      background: #3b82f6;
+      color: #fff;
+      border-color: #60a5fa;
+      box-shadow: 0 2px 8px rgba(59,130,246,0.4);
+    }
+
+    .badge-pill {
+      background: rgba(0,0,0,0.3);
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 7px 11px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn:hover { background: #f8fafc; }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--blue); color: #fff; border-color: var(--blue-dark); }
+    .btn-primary:hover { background: var(--blue-dark); }
+    .btn-success { background: var(--green); color: #fff; border-color: #15803d; }
+    .btn-danger { background: var(--red); color: #fff; border-color: #b91c1c; }
+    .btn-amber { background: #f59e0b; color: #0f172a; border-color: #d97706; }
+    .btn-purple { background: var(--purple); color: #fff; border-color: #6d28d9; }
+    .btn-dark { background: #1e293b; color: #e2e8f0; border-color: #334155; }
+    .btn-sm { padding: 4px 8px; font-size: 11.5px; border-radius: 6px; }
+
+    /* Main Workspace Container */
+    .workspace {
+      height: calc(100vh - 54px - var(--safe-top) - var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .view-section {
+      display: none;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .view-section.active {
+      display: flex;
+    }
+
+    /* ==================== TAB 1: BUILDER (2-COL SNIPPER) ==================== */
+    .builder-layout {
+      display: grid;
+      grid-template-columns: 1fr 370px;
+      width: 100%;
+      height: 100%;
+    }
+
+    @media (max-width: 900px) {
+      .builder-layout {
+        grid-template-columns: 1fr;
+        grid-template-rows: 56% 44%;
+      }
+    }
+
+    .pdf-pane {
+      display: flex;
+      flex-direction: column;
+      background: #334155;
+      border-right: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .meta-strip {
+      background: #f8fafc;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .input-box {
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 13px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .pdf-toolbar {
+      background: #1e293b;
+      color: #f8fafc;
+      padding: 7px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+
+    .canvas-scroll-area {
+      flex: 1;
+      overflow: auto;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 16px;
+      position: relative;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+      background: #fff;
+      touch-action: none; /* Crucial for Apple Pencil / iPad touch drag snipping */
+      user-select: none;
+    }
+
+    #pdfCanvas {
+      display: block;
+      max-width: 100%;
+      height: auto;
+    }
+
+    #overlayCanvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .split-hud {
+      position: sticky;
+      top: 8px;
+      z-index: 20;
+      background: #fef3c7;
+      border: 2px solid #f59e0b;
+      color: #92400e;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      margin: 6px 12px 0;
+    }
+
+    .queue-pane {
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .queue-header {
+      padding: 10px 12px;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .queue-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .q-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+
+    .q-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      gap: 4px;
+    }
+
+    .q-thumb {
+      width: 100%;
+      max-height: 115px;
+      object-fit: contain;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      margin-bottom: 7px;
+    }
+
+    .q-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .merge-bridge {
+      display: flex;
+      justify-content: center;
+      margin: -3px 0;
+    }
+
+    .merge-pill {
+      background: #eff6ff;
+      border: 1px dashed #3b82f6;
+      color: #1d4ed8;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    /* ==================== TAB 2: CBT EXAM HALL ==================== */
+    .cbt-container {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      background: #fff;
+    }
+
+    .cbt-subbar {
+      background: var(--tcs-header);
+      color: #fff;
+      padding: 6px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .cbt-main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 290px;
+      overflow: hidden;
+    }
+
+    @media (max-width: 820px) {
+      .cbt-main {
+        grid-template-columns: 1fr 240px;
+      }
+    }
+
+    .cbt-question-area {
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .q-meta-bar {
+      padding: 7px 14px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 13px;
+    }
+
+    /* Comfortable Fit-to-Screen Viewport */
+    .q-image-viewport {
+      flex: 1;
+      overflow: auto;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 10px;
+      background: #ffffff;
+    }
+
+    .q-image-viewport.fit-mode img {
+      max-width: 100%;
+      max-height: calc(100vh - 255px - var(--safe-top));
+      width: auto;
+      height: auto;
+      object-fit: contain;
+    }
+
+    .cbt-response-bar {
+      padding: 10px 14px;
+      background: #f1f5f9;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .option-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .opt-btn {
+      padding: 8px 18px;
+      border: 2px solid #94a3b8;
+      background: #fff;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      min-width: 58px;
+      text-align: center;
+    }
+
+    .opt-btn.selected {
+      background: #2563eb;
+      color: #fff;
+      border-color: #1d4ed8;
+    }
+
+    .cbt-footer-actions {
+      padding: 8px 14px;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Question Palette Sidebar */
+    .cbt-sidebar {
+      display: flex;
+      flex-direction: column;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+
+    .candidate-box {
+      background: #fff;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #1d4ed8;
+      color: #fff;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .legend-grid {
+      padding: 8px 10px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      font-size: 11px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .pal-badge {
+      width: 22px;
+      height: 22px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 11px;
+      border: 1px solid #94a3b8;
+    }
+
+    .st-not-visited { background: #fff; color: #0f172a; }
+    .st-not-answered { background: #ef4444; color: #fff; border-color: #dc2626; border-radius: 4px 4px 10px 10px; }
+    .st-answered { background: #22c55e; color: #fff; border-color: #16a34a; border-radius: 10px 10px 4px 4px; }
+    .st-marked { background: #7c3aed; color: #fff; border-color: #6d28d9; border-radius: 50%; }
+    .st-ans-marked { background: #7c3aed; color: #fff; border-color: #22c55e; border-width: 2px; border-radius: 50%; }
+
+    .palette-grid {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      align-content: start;
+      background: #dbeafe;
+    }
+
+    .pal-btn {
+      height: 36px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .pal-btn.current {
+      outline: 2.5px solid #0f172a;
+      outline-offset: 1px;
+    }
+
+    /* ==================== TAB 3 & 4: ARCHIVE & BOOKMARKS ==================== */
+    .folder-view {
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      padding: 18px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .folder-container {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+
+    .kpi-label {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .kpi-val {
+      font-size: 22px;
+      font-weight: 800;
+      margin-top: 4px;
+      color: var(--navy);
+    }
+
+    .filter-bar {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .filter-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-pill.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+
+    .test-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 14px;
+    }
+
+    .test-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 2px 6px rgba(15,23,42,0.05);
+    }
+
+    .subject-tag {
+      background: #e0e7ff;
+      color: #3730a3;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .progress-bar-bg {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+    }
+
+    /* Bookmark Question Cards */
+    .bm-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(460px, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .bm-grid { grid-template-columns: 1fr; }
+    }
+
+    .bm-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-left: 5px solid #f59e0b;
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    .bm-img {
+      width: 100%;
+      max-height: 290px;
+      object-fit: contain;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 6px;
+    }
+
+    /* ==================== MODAL (ANALYSIS & BOOKMARKING) ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.65);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #fff;
+      width: 100%;
+      max-width: 960px;
+      max-height: 90vh;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+    }
+
+    .modal-header {
+      padding: 12px 16px;
+      background: var(--navy);
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-body {
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .analysis-q-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: #f8fafc;
+    }
+
+    .analysis-q-item.is-bookmarked {
+      border-color: #f59e0b;
+      background: #fffbeb;
+    }
+
+    /* ==================== OFFICIAL TCS iON SCIENTIFIC CALCULATOR ==================== */
+    .tcs-calc {
+      position: fixed;
+      top: 72px;
+      right: 24px;
+      width: 445px;
+      max-width: 96vw;
+      background: #dadada;
+      border: 2px solid #3b82f6;
+      border-radius: 6px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+      z-index: 900;
+      display: none;
+      user-select: none;
+    }
+
+    .tcs-calc.open { display: block; }
+
+    .tcs-calc-title {
+      background: #3b82f6;
+      color: #fff;
+      padding: 6px 10px;
+      font-weight: 700;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: move;
+    }
+
+    .tcs-calc-body {
+      padding: 8px;
+    }
+
+    .tcs-disp {
+      width: 100%;
+      background: #fff;
+      border: 1px solid #9ca3af;
+      text-align: right;
+      padding: 4px 8px;
+      font-family: "Courier New", monospace;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 5px;
+      border-radius: 3px;
+    }
+
+    .tcs-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 4px;
+    }
+
+    .cbtn {
+      background: #f3f4f6;
+      border: 1px solid #9ca3af;
+      border-radius: 3px;
+      padding: 6px 2px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      color: #111827;
+    }
+
+    .cbtn:active { background: #d1d5db; }
+    .cbtn-red { background: #ef4444; color: #fff; border-color: #b91c1c; }
+    .cbtn-green { background: #22c55e; color: #fff; border-color: #15803d; grid-row: span 2; }
+    .cbtn-zero { grid-column: span 2; }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">iPadOS & Cloud Pro</span>
+      <span>GATE CBT Studio — Dibtesh</span>
+    </div>
+
+    <nav class="nav-tabs">
+      <button class="nav-tab active" data-tab="builder" onclick="switchTab('builder')">
+        1. Build Test
+      </button>
+      <button class="nav-tab" data-tab="exam" onclick="switchTab('exam')">
+        2. CBT Exam Hall <span class="badge-pill" id="navQCount">0</span>
+      </button>
+      <button class="nav-tab" data-tab="archive" onclick="switchTab('archive')">
+        3. 📁 Attempted Tests <span class="badge-pill" id="navTestCount">0</span>
+      </button>
+      <button class="nav-tab" data-tab="bookmarks" onclick="switchTab('bookmarks')">
+        4. ⭐ Bookmarked Questions <span class="badge-pill" id="navBmCount">0</span>
+      </button>
+    </nav>
+
+    <div class="nav-actions">
+      <button class="btn btn-dark btn-sm" onclick="exportAllBackup()" title="Export all tests & bookmarks JSON">⬇ Backup</button>
+      <label class="btn btn-dark btn-sm" style="cursor:pointer;" title="Restore backup JSON">
+        ⬆ Restore <input type="file" accept=".json" style="display:none" onchange="importAllBackup(event)" />
+      </label>
+      <button class="btn btn-amber btn-sm" onclick="downloadSelfHTML()">💾 Save App</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+
+    <!-- ==================== TAB 1: 2-COLUMN SNIP BUILDER ==================== -->
+    <section id="tab-builder" class="view-section active">
+      <div class="builder-layout">
+        <!-- Left: PDF Viewport -->
+        <div class="pdf-pane">
+          <div class="meta-strip">
+            <input type="text" id="testNameInput" class="input-box" style="flex:1; min-width:170px; font-weight:700;" placeholder="Enter Test Name (e.g., GATE 2025 XE Thermo Set-1)" />
+            <select id="testSubjectInput" class="input-box" style="font-weight:600;">
+              <option value="Thermodynamics">Folder: Thermodynamics</option>
+              <option value="Fluid Mechanics">Folder: Fluid Mechanics</option>
+              <option value="Engineering Maths">Folder: Engineering Maths</option>
+              <option value="Heat Transfer">Folder: Heat Transfer</option>
+              <option value="GATE ME Full Mock">Folder: GATE ME Full Mock</option>
+              <option value="GATE XE Full Mock">Folder: GATE XE Full Mock</option>
+              <option value="General Aptitude">Folder: General Aptitude</option>
+            </select>
+            <input type="number" id="testDurationInput" class="input-box" style="width:78px;" value="60" min="5" max="240" title="Duration in minutes" />
+            <span style="font-size:12px; font-weight:600; color:#475569;">min</span>
+          </div>
+
+          <div class="pdf-toolbar">
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+                📄 Upload PDF <input type="file" id="pdfUpload" accept="application/pdf" style="display:none" onchange="handlePDFUpload(event)" />
+              </label>
+              <button class="btn btn-dark btn-sm" onclick="changePDFPage(-1)">◀ Prev</button>
+              <span id="pageIndicator" style="font-weight:700;">Page 0 / 0</span>
+              <button class="btn btn-dark btn-sm" onclick="changePDFPage(1)">Next ▶</button>
+            </div>
+
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              <button id="splitModeBtn" class="btn btn-amber btn-sm" onclick="toggleSplitMode()">
+                ✂ 2-Part Split: OFF
+              </button>
+              <button class="btn btn-sm" onclick="autoDetectColumnPage()">⚡ Auto-Detect 2-Col</button>
+            </div>
+          </div>
+
+          <div id="splitHud" class="split-hud">
+            <span>✂ 2-Part Split Active: Part 1 captured! Now drag Part 2 (top of next column/page) to stitch into 1 question.</span>
+            <button class="btn btn-sm btn-danger" onclick="cancelSplitPart()">Cancel</button>
+          </div>
+
+          <div class="canvas-scroll-area" id="canvasScrollArea">
+            <div class="canvas-wrapper" id="canvasWrapper">
+              <canvas id="pdfCanvas"></canvas>
+              <canvas id="overlayCanvas"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Question Queue & Auto-Type Detector -->
+        <div class="queue-pane">
+          <div class="queue-header">
+            <div>
+              <strong style="font-size:13.5px;">Snipped Questions (<span id="queueCount">0</span>)</strong>
+              <div style="font-size:11px; color:#64748b;">Auto-detects [NAT/MSQ/MCQ] corner</div>
+            </div>
+            <div style="display:flex; gap:5px;">
+              <button class="btn btn-sm" onclick="clearDraftQuestions()">Clear</button>
+              <button class="btn btn-success btn-sm" onclick="launchExamFromDraft()">▶ Start CBT</button>
+            </div>
+          </div>
+
+          <div class="queue-list" id="queueList">
+            <div style="text-align:center; padding:30px 14px; color:#64748b; font-size:13px;">
+              Upload any 2-column GATE PDF on the left and drag with your finger, Apple Pencil, or mouse around each question.<br><br>
+              For questions split across Column 1 bottom & Column 2 top, tap <b>✂ 2-Part Split</b> (or hold <b>Shift</b>).
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: CBT EXAM HALL ==================== -->
+    <section id="tab-exam" class="view-section">
+      <div class="cbt-container">
+        <div class="cbt-subbar">
+          <div>
+            <strong id="examTitleDisplay">Untitled Mock Test</strong>
+            <span id="examSubjectBadge" style="background:rgba(255,255,255,0.2); padding:2px 8px; border-radius:4px; font-size:11px; margin-left:6px;">General</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <button class="btn btn-amber btn-sm" onclick="toggleCalc()">🧮 TCS Calculator</button>
+            <div style="background:#0f172a; padding:4px 10px; border-radius:6px; font-family:monospace; font-size:15px; font-weight:800;">
+              ⏱ <span id="timerDisplay">60:00</span>
+            </div>
+            <button class="btn btn-success btn-sm" onclick="submitCurrentExam()">✔ Submit Test</button>
+          </div>
+        </div>
+
+        <div class="cbt-main">
+          <!-- Question Display & Controls -->
+          <div class="cbt-question-area">
+            <div class="q-meta-bar">
+              <div>
+                <strong>Question No. <span id="cbtQNum">1</span></strong>
+                <span id="cbtQTypeBadge" style="background:#dbeafe; color:#1e40af; padding:2px 8px; border-radius:5px; font-weight:700; font-size:11.5px; margin-left:6px;">MCQ</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span style="font-size:12px; font-weight:700; color:#15803d;" id="cbtMarksInfo">+1 / -0.33</span>
+                <div style="display:flex; gap:3px;">
+                  <button class="btn btn-sm" onclick="setExamZoom('fit')">Fit</button>
+                  <button class="btn btn-sm" onclick="setExamZoom(0.85)">85%</button>
+                  <button class="btn btn-sm" onclick="setExamZoom(1.15)">115%</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="q-image-viewport fit-mode" id="qImageViewport">
+              <img id="cbtQImage" src="" alt="Question Screenshot" />
+            </div>
+
+            <div class="cbt-response-bar" id="cbtResponseBar">
+              <!-- Dynamic MCQ / MSQ / NAT input controls -->
+            </div>
+
+            <div class="cbt-footer-actions">
+              <div style="display:flex; gap:6px;">
+                <button class="btn" onclick="markForReviewAndNext()">🟣 Mark for Review & Next</button>
+                <button class="btn" onclick="clearCurrentResponse()">Clear Response</button>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button class="btn" onclick="navigateQuestion(-1)">◀ Previous</button>
+                <button class="btn btn-primary" onclick="saveAndNext()">Save & Next ▶</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Candidate & Palette Sidebar -->
+          <aside class="cbt-sidebar">
+            <div class="candidate-box">
+              <div class="avatar-circle">D</div>
+              <div>
+                <div style="font-weight:800; font-size:13.5px;">Dibtesh</div>
+                <div style="font-size:11px; color:#475569;">GATE Candidate • Online Vault</div>
+              </div>
+            </div>
+
+            <div class="legend-grid">
+              <div class="legend-item"><span class="pal-badge st-answered" id="cntAns">0</span> Answered</div>
+              <div class="legend-item"><span class="pal-badge st-not-answered" id="cntNotAns">0</span> Not Answered</div>
+              <div class="legend-item"><span class="pal-badge st-not-visited" id="cntNotVis">0</span> Not Visited</div>
+              <div class="legend-item"><span class="pal-badge st-marked" id="cntMarked">0</span> Marked</div>
+            </div>
+
+            <div style="padding:6px 10px; background:#1e3a8a; color:#fff; font-size:12px; font-weight:700;">
+              Choose a Question
+            </div>
+
+            <div class="palette-grid" id="cbtPalette"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: ORGANIZED ATTEMPTED TESTS FOLDER ==================== -->
+    <section id="tab-archive" class="view-section">
+      <div class="folder-view">
+        <div class="folder-container">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <div>
+              <h2 style="margin:0; font-size:20px;">📁 My Attempted Tests Library</h2>
+              <div style="font-size:12.5px; color:#64748b;">Every submitted mock test is organized by Subject Folder, Score, PDF Report & Question Analysis</div>
+            </div>
+          </div>
+
+          <div class="kpi-row" id="archiveKpiRow"></div>
+
+          <div class="filter-bar">
+            <div class="pill-group" id="subjectFolderPills"></div>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <input type="text" id="archiveSearchInput" class="input-box" placeholder="🔍 Search test name..." oninput="renderArchiveFolder()" />
+              <select id="archiveSortSelect" class="input-box" onchange="renderArchiveFolder()">
+                <option value="newest">Sort: Newest First</option>
+                <option value="highest">Sort: Highest Accuracy %</option>
+                <option value="lowest">Sort: Lowest Accuracy %</option>
+                <option value="name">Sort: Test Name (A–Z)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="test-grid" id="archiveTestGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: BOOKMARKED QUESTIONS FOLDER ==================== -->
+    <section id="tab-bookmarks" class="view-section">
+      <div class="folder-view">
+        <div class="folder-container">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <div>
+              <h2 style="margin:0; font-size:20px;">⭐ Bookmarked & Unsolvable Questions Vault</h2>
+              <div style="font-size:12.5px; color:#64748b;">Review difficult questions saved from your post-test analysis or practice them all as a custom mini-test</div>
+            </div>
+            <button class="btn btn-purple" onclick="practiceBookmarkedMiniTest()">
+              🎯 Practice Filtered Bookmarks in CBT Hall
+            </button>
+          </div>
+
+          <div class="filter-bar">
+            <div class="pill-group" id="bmReasonPills">
+              <button class="filter-pill active" data-reason="ALL" onclick="setBmReasonFilter('ALL', this)">All Bookmarks</button>
+              <button class="filter-pill" data-reason="Unsolvable" onclick="setBmReasonFilter('Unsolvable', this)">🔴 Unsolvable</button>
+              <button class="filter-pill" data-reason="Conceptual Gap" onclick="setBmReasonFilter('Conceptual Gap', this)">🧠 Conceptual Gap</button>
+              <button class="filter-pill" data-reason="Calculation Mistake" onclick="setBmReasonFilter('Calculation Mistake', this)">🧮 Calculation Mistake</button>
+              <button class="filter-pill" data-reason="Formula / Trick" onclick="setBmReasonFilter('Formula / Trick', this)">⚡ Formula / Trick</button>
+            </div>
+
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <select id="bmSubjectFilter" class="input-box" onchange="renderBookmarksFolder()">
+                <option value="ALL">All Subject Folders</option>
+              </select>
+              <label style="font-size:12.5px; font-weight:600; display:flex; align-items:center; gap:5px; cursor:pointer;">
+                <input type="checkbox" id="bmHideAnswersChk" onchange="renderBookmarksFolder()" /> Hide Answers (Self-Test)
+              </label>
+            </div>
+          </div>
+
+          <div class="bm-grid" id="bookmarksGrid"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== POST-TEST ANALYSIS & BOOKMARKING MODAL ==================== -->
+  <div class="modal-backdrop" id="analysisModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <strong id="modalTestTitle" style="font-size:16px;">Test Analysis & Bookmarking</strong>
+          <div id="modalTestSub" style="font-size:12px; color:#cbd5e1;"></div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-amber btn-sm" id="modalPdfBtn">📄 Download PDF Report</button>
+          <button class="btn btn-danger btn-sm" onclick="closeAnalysisModal()">✕ Close</button>
+        </div>
+      </div>
+      <div class="modal-body" id="analysisModalBody"></div>
+    </div>
+  </div>
+
+  <!-- ==================== OFFICIAL TCS iON SCIENTIFIC CALCULATOR ==================== -->
+  <div class="tcs-calc" id="tcsCalc">
+    <div class="tcs-calc-title" id="tcsCalcHeader">
+      <span>Scientific Calculator (GATE TCS iON)</span>
+      <button class="btn btn-danger btn-sm" style="padding:1px 7px;" onclick="toggleCalc()">✕</button>
+    </div>
+    <div class="tcs-calc-body">
+      <input type="text" id="calcExpr" class="tcs-disp" style="font-size:12px; color:#4b5563;" readonly value="" />
+      <input type="text" id="calcOut" class="tcs-disp" style="font-size:17px;" readonly value="0" />
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; font-size:12px; font-weight:700;">
+        <div>
+          <button class="cbtn" style="padding:3px 8px;" onclick="calcOp('mod')">mod</button>
+          <label style="margin-left:6px;"><input type="radio" name="angMode" value="Deg" checked onchange="calcDeg=true" /> Deg</label>
+          <label style="margin-left:4px;"><input type="radio" name="angMode" value="Rad" onchange="calcDeg=false" /> Rad</label>
+        </div>
+        <div style="display:flex; gap:3px;">
+          <button class="cbtn" style="padding:3px 6px;" onclick="calcMem('MC')">MC</button>
+          <button class="cbtn" style="padding:3px 6px;" onclick="calcMem('MR')">MR</button>
+          <button class="cbtn" style="padding:3px 6px;" onclick="calcMem('MS')">MS</button>
+          <button class="cbtn" style="padding:3px 6px;" onclick="calcMem('M+')">M+</button>
+          <button class="cbtn" style="padding:3px 6px;" onclick="calcMem('M-')">M-</button>
+        </div>
+      </div>
+
+      <div class="tcs-grid">
+        <button class="cbtn" onclick="calcUnary('sinh')">sinh</button>
+        <button class="cbtn" onclick="calcUnary('cosh')">cosh</button>
+        <button class="cbtn" onclick="calcUnary('tanh')">tanh</button>
+        <button class="cbtn" onclick="calcOp('E')">Exp</button>
+        <button class="cbtn" onclick="calcChar('(')">(</button>
+        <button class="cbtn" onclick="calcChar(')')">)</button>
+        <button class="cbtn cbtn-red" onclick="calcBack()">←</button>
+        <button class="cbtn cbtn-red" onclick="calcClear()">C</button>
+        <button class="cbtn cbtn-red" onclick="calcNeg()">+/-</button>
+        <button class="cbtn" onclick="calcUnary('sqrt')">√</button>
+
+        <button class="cbtn" onclick="calcUnary('asinh')">sinh⁻¹</button>
+        <button class="cbtn" onclick="calcUnary('acosh')">cosh⁻¹</button>
+        <button class="cbtn" onclick="calcUnary('atanh')">tanh⁻¹</button>
+        <button class="cbtn" onclick="calcUnary('log2')">log₂x</button>
+        <button class="cbtn" onclick="calcUnary('ln')">ln</button>
+        <button class="cbtn" onclick="calcUnary('log10')">log</button>
+        <button class="cbtn" onclick="calcChar('7')">7</button>
+        <button class="cbtn" onclick="calcChar('8')">8</button>
+        <button class="cbtn" onclick="calcChar('9')">9</button>
+        <button class="cbtn" onclick="calcChar('/')">/</button>
+
+        <button class="cbtn" onclick="calcConst('pi')">π</button>
+        <button class="cbtn" onclick="calcConst('e')">e</button>
+        <button class="cbtn" onclick="calcUnary('fact')">n!</button>
+        <button class="cbtn" onclick="calcOp('logy')">log_y</button>
+        <button class="cbtn" onclick="calcUnary('exp')">eˣ</button>
+        <button class="cbtn" onclick="calcUnary('pow10')">10ˣ</button>
+        <button class="cbtn" onclick="calcChar('4')">4</button>
+        <button class="cbtn" onclick="calcChar('5')">5</button>
+        <button class="cbtn" onclick="calcChar('6')">6</button>
+        <button class="cbtn" onclick="calcChar('*')">*</button>
+
+        <button class="cbtn" onclick="calcUnary('sin')">sin</button>
+        <button class="cbtn" onclick="calcUnary('cos')">cos</button>
+        <button class="cbtn" onclick="calcUnary('tan')">tan</button>
+        <button class="cbtn" onclick="calcChar('^')">xʸ</button>
+        <button class="cbtn" onclick="calcUnary('cube')">x³</button>
+        <button class="cbtn" onclick="calcUnary('sqr')">x²</button>
+        <button class="cbtn" onclick="calcChar('1')">1</button>
+        <button class="cbtn" onclick="calcChar('2')">2</button>
+        <button class="cbtn" onclick="calcChar('3')">3</button>
+        <button class="cbtn" onclick="calcChar('-')">-</button>
+
+        <button class="cbtn" onclick="calcUnary('asin')">sin⁻¹</button>
+        <button class="cbtn" onclick="calcUnary('acos')">cos⁻¹</button>
+        <button class="cbtn" onclick="calcUnary('atan')">tan⁻¹</button>
+        <button class="cbtn" onclick="calcOp('yroot')">ʸ√x</button>
+        <button class="cbtn" onclick="calcUnary('cbrt')">³√</button>
+        <button class="cbtn" onclick="calcUnary('abs')">|x|</button>
+        <button class="cbtn cbtn-zero" onclick="calcChar('0')">0</button>
+        <button class="cbtn" onclick="calcChar('.')">.</button>
+        <button class="cbtn" onclick="calcChar('+')">+</button>
+        <button class="cbtn" onclick="calcUnary('inv')">1/x</button>
+        <button class="cbtn cbtn-green" style="grid-column: 10; grid-row: 4 / span 2;" onclick="calcEval()">=</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==================== 0. DYNAMIC IPADOS HOME SCREEN ICON ==================== */
+    (function generateAppleTouchIcon() {
+      try {
+        const c = document.createElement('canvas');
+        c.width = 180; c.height = 180;
+        const ctx = c.getContext('2d');
+        const grad = ctx.createLinearGradient(0, 0, 180, 180);
+        grad.addColorStop(0, '#1e3a8a');
+        grad.addColorStop(1, '#2563eb');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 180, 180);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 42px -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('GATE', 90, 82);
+        ctx.font = 'bold 26px -apple-system, sans-serif';
+        ctx.fillStyle = '#93c5fd';
+        ctx.fillText('CBT PRO', 90, 122);
+        const link = document.createElement('link');
+        link.rel = 'apple-touch-icon';
+        link.href = c.toDataURL('image/png');
+        document.head.appendChild(link);
+      } catch (e) {}
+    })();
+
+    /* ==================== 1. INDEXEDDB PERSISTENT CLOUD VAULT ==================== */
+    const DB_NAME = 'GATE_Dibtesh_iPad_Pro_Vault';
+    const DB_VERSION = 1;
+    let db = null;
+
+    let draftQuestions = [];
+    let attemptedTests = [];
+    let bookmarkedQuestions = [];
+
+    function initDB() {
+      return new Promise((resolve) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const d = e.target.result;
+          if (!d.objectStoreNames.contains('state')) d.createObjectStore('state');
+        };
+        req.onsuccess = (e) => {
+          db = e.target.result;
+          loadStateFromDB().then(resolve);
+        };
+        req.onerror = () => resolve();
+      });
+    }
+
+    function saveStateToDB() {
+      updateNavBadges();
+      if (!db) return;
+      const tx = db.transaction('state', 'readwrite');
+      const store = tx.objectStore('state');
+      store.put(draftQuestions, 'draftQuestions');
+      store.put(attemptedTests, 'attemptedTests');
+      store.put(bookmarkedQuestions, 'bookmarkedQuestions');
+    }
+
+    function loadStateFromDB() {
+      return new Promise((resolve) => {
+        if (!db) return resolve();
+        const tx = db.transaction('state', 'readonly');
+        const store = tx.objectStore('state');
+        const r1 = store.get('draftQuestions');
+        const r2 = store.get('attemptedTests');
+        const r3 = store.get('bookmarkedQuestions');
+        tx.oncomplete = () => {
+          draftQuestions = r1.result || [];
+          attemptedTests = r2.result || [];
+          bookmarkedQuestions = r3.result || [];
+          updateNavBadges();
+          renderQueue();
+          renderArchiveFolder();
+          renderBookmarksFolder();
+          resolve();
+        };
+      });
+    }
+
+    function updateNavBadges() {
+      document.getElementById('navQCount').textContent = examState.questions.length || draftQuestions.length;
+      document.getElementById('navTestCount').textContent = attemptedTests.length;
+      document.getElementById('navBmCount').textContent = bookmarkedQuestions.length;
+    }
+
+    /* ==================== 2. NAVIGATION ==================== */
+    function switchTab(tabName) {
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+      document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+      document.getElementById('tab-' + tabName).classList.add('active');
+
+      if (tabName === 'archive') renderArchiveFolder();
+      if (tabName === 'bookmarks') renderBookmarksFolder();
+    }
+
+    /* ==================== 3. PDF RENDERER & TOUCH/PENCIL 2-COL SNIPPER ==================== */
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    let pdfDoc = null;
+    let currentPageNum = 1;
+    let pageTextItems = [];
+    let isDragging = false;
+    let startX = 0, startY = 0, curX = 0, curY = 0;
+    let splitMode = false;
+    let pendingPart1 = null;
+
+    const pdfCanvas = document.getElementById('pdfCanvas');
+    const overlayCanvas = document.getElementById('overlayCanvas');
+    const pdfCtx = pdfCanvas.getContext('2d');
+    const ovCtx = overlayCanvas.getContext('2d');
+
+    async function handlePDFUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (!document.getElementById('testNameInput').value.trim()) {
+        document.getElementById('testNameInput').value = file.name.replace(/\.pdf$/i, '');
+      }
+      const buf = await file.arrayBuffer();
+      pdfDoc = await pdfjsLib.getDocument({ data: buf }).promise;
+      currentPageNum = 1;
+      await renderPDFPage(currentPageNum);
+    }
+
+    async function changePDFPage(delta) {
+      if (!pdfDoc) return;
+      const target = currentPageNum + delta;
+      if (target < 1 || target > pdfDoc.numPages) return;
+      currentPageNum = target;
+      await renderPDFPage(currentPageNum);
+    }
+
+    async function renderPDFPage(num) {
+      if (!pdfDoc) return;
+      document.getElementById('pageIndicator').textContent = `Page ${num} / ${pdfDoc.numPages}`;
+      const page = await pdfDoc.getPage(num);
+      const scale = 2.0; // High-DPI sharp diagrams
+      const viewport = page.getViewport({ scale });
+
+      pdfCanvas.width = viewport.width;
+      pdfCanvas.height = viewport.height;
+      overlayCanvas.width = viewport.width;
+      overlayCanvas.height = viewport.height;
+
+      await page.render({ canvasContext: pdfCtx, viewport }).promise;
+
+      // Extract spatial text layer for instant bottom-right [NAT/MSQ/MCQ] detection
+      const tc = await page.getTextContent();
+      pageTextItems = tc.items.map(item => {
+        const tx = pdfjsLib.Util.transform(viewport.transform, item.transform);
+        return {
+          str: item.str,
+          x: tx[4],
+          y: tx[5]
+        };
+      });
+
+      drawOverlayGuides();
+    }
+
+    function drawOverlayGuides() {
+      ovCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+      if (!pdfDoc) return;
+      // Subtle center 2-column guide
+      const midX = overlayCanvas.width / 2;
+      ovCtx.save();
+      ovCtx.strokeStyle = 'rgba(249, 115, 22, 0.45)';
+      ovCtx.setLineDash([8, 6]);
+      ovCtx.lineWidth = 2;
+      ovCtx.beginPath();
+      ovCtx.moveTo(midX, 0);
+      ovCtx.lineTo(midX, overlayCanvas.height);
+      ovCtx.stroke();
+      ovCtx.restore();
+
+      if (isDragging) {
+        const x = Math.min(startX, curX);
+        const y = Math.min(startY, curY);
+        const w = Math.abs(curX - startX);
+        const h = Math.abs(curY - startY);
+        ovCtx.fillStyle = 'rgba(37, 99, 235, 0.16)';
+        ovCtx.fillRect(x, y, w, h);
+        ovCtx.strokeStyle = '#2563eb';
+        ovCtx.lineWidth = 3;
+        ovCtx.strokeRect(x, y, w, h);
+      }
+    }
+
+    function getCanvasCoords(evt) {
+      const rect = overlayCanvas.getBoundingClientRect();
+      const scaleX = overlayCanvas.width / rect.width;
+      const scaleY = overlayCanvas.height / rect.height;
+      return {
+        x: (evt.clientX - rect.left) * scaleX,
+        y: (evt.clientY - rect.top) * scaleY
+      };
+    }
+
+    // Unified Pointer Events for Apple Pencil, iPad Touch, and Mouse
+    overlayCanvas.addEventListener('pointerdown', (e) => {
+      if (!pdfDoc) return;
+      overlayCanvas.setPointerCapture(e.pointerId);
+      const pt = getCanvasCoords(e);
+      isDragging = true;
+      startX = curX = pt.x;
+      startY = curY = pt.y;
+      if (e.shiftKey) splitMode = true;
+    });
+
+    overlayCanvas.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      const pt = getCanvasCoords(e);
+      curX = pt.x;
+      curY = pt.y;
+      drawOverlayGuides();
+    });
+
+    overlayCanvas.addEventListener('pointerup', (e) => {
+      if (!isDragging) return;
+      isDragging = false;
+      overlayCanvas.releasePointerCapture(e.pointerId);
+      drawOverlayGuides();
+
+      const x = Math.min(startX, curX);
+      const y = Math.min(startY, curY);
+      const w = Math.abs(curX - startX);
+      const h = Math.abs(curY - startY);
+
+      if (w < 25 || h < 20) return;
+
+      const cropped = cropRegion(x, y, w, h);
+      const detected = detectTypeFromCorner(x, y, w, h);
+
+      if (splitMode) {
+        if (!pendingPart1) {
+          pendingPart1 = { dataUrl: cropped.dataUrl, width: cropped.width, height: cropped.height, detected };
+          document.getElementById('splitHud').style.display = 'flex';
+        } else {
+          const mergedUrl = stitchVertically(pendingPart1, cropped);
+          const finalMeta = detected.explicit ? detected : pendingPart1.detected;
+          addSnippedQuestion(mergedUrl, finalMeta);
+          pendingPart1 = null;
+          splitMode = false;
+          updateSplitBtnUI();
+          document.getElementById('splitHud').style.display = 'none';
+        }
+      } else {
+        addSnippedQuestion(cropped.dataUrl, detected);
+      }
+    });
+
+    function toggleSplitMode() {
+      splitMode = !splitMode;
+      if (!splitMode) cancelSplitPart();
+      updateSplitBtnUI();
+    }
+
+    function cancelSplitPart() {
+      pendingPart1 = null;
+      splitMode = false;
+      updateSplitBtnUI();
+      document.getElementById('splitHud').style.display = 'none';
+    }
+
+    function updateSplitBtnUI() {
+      const btn = document.getElementById('splitModeBtn');
+      btn.textContent = splitMode ? '✂ 2-Part Split: ON' : '✂ 2-Part Split: OFF';
+      btn.className = splitMode ? 'btn btn-danger btn-sm' : 'btn btn-amber btn-sm';
+    }
+
+    function cropRegion(x, y, w, h) {
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      c.getContext('2d').drawImage(pdfCanvas, x, y, w, h, 0, 0, w, h);
+      return { dataUrl: c.toDataURL('image/webp', 0.92), width: w, height: h };
+    }
+
+    function stitchVertically(part1, part2) {
+      const c = document.createElement('canvas');
+      c.width = Math.max(part1.width, part2.width);
+      c.height = part1.height + part2.height + 12;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, c.width, c.height);
+      const img1 = new Image(); img1.src = part1.dataUrl;
+      const img2 = new Image(); img2.src = part2.dataUrl;
+      // Synchronous draw via temporary offscreen canvases
+      const c1 = document.createElement('canvas'); c1.width = part1.width; c1.height = part1.height;
+      const c2 = document.createElement('canvas'); c2.width = part2.width; c2.height = part2.height;
+      // Fallback async-safe promise wrapper if needed, handled via image decode
+      return stitchAsyncHelper(part1.dataUrl, part2.dataUrl);
+    }
+
+    function stitchAsyncHelper(url1, url2) {
+      // Return placeholder and update once decoded
+      const id = 'q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      Promise.all([loadImg(url1), loadImg(url2)]).then(([i1, i2]) => {
+        const c = document.createElement('canvas');
+        c.width = Math.max(i1.width, i2.width);
+        c.height = i1.height + i2.height + 10;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.drawImage(i1, 0, 0);
+        ctx.drawImage(i2, 0, i1.height + 10);
+        const target = draftQuestions.find(q => q.id === id);
+        if (target) {
+          target.image = c.toDataURL('image/webp', 0.92);
+          saveStateToDB();
+          renderQueue();
+        }
+      });
+      return { tempId: id, fallbackUrl: url1 };
+    }
+
+    function loadImg(src) {
+      return new Promise(res => {
+        const img = new Image();
+        img.onload = () => res(img);
+        img.src = src;
+      });
+    }
+
+    /* ==================== 4. BOTTOM-RIGHT [NAT / MSQ / MCQ] DETECTOR ==================== */
+    function detectTypeFromCorner(x, y, w, h) {
+      const boxItems = pageTextItems.filter(it =>
+        it.x >= x - 15 && it.x <= x + w + 25 &&
+        it.y >= y - 10 && it.y <= y + h + 20
+      );
+
+      // Focus on bottom-right 45% width & bottom 35% height first
+      const cornerItems = boxItems.filter(it =>
+        it.x >= x + w * 0.45 && it.y >= y + h * 0.60
+      );
+
+      const cornerText = cornerItems.map(i => i.str).join('').toUpperCase();
+      const fullText = boxItems.map(i => i.str).join(' ').toUpperCase();
+
+      let type = 'MCQ';
+      let explicit = false;
+      if (cornerText.includes('NAT') || /\[\s*NAT\s*\]|\(\s*NAT\s*\)/.test(fullText)) {
+        type = 'NAT'; explicit = true;
+      } else if (cornerText.includes('MSQ') || /\[\s*MSQ\s*\]|\(\s*MSQ\s*\)/.test(fullText)) {
+        type = 'MSQ'; explicit = true;
+      } else if (cornerText.includes('MCQ') || /\[\s*MCQ\s*\]|\(\s*MCQ\s*\)/.test(fullText)) {
+        type = 'MCQ'; explicit = true;
+      }
+
+      let marks = 1;
+      if (/2\s*MARK|\[2\]|\(2\)/.test(cornerText) || /2\s*MARKS/.test(fullText)) {
+        marks = 2;
+      }
+
+      const neg = (type === 'MCQ') ? (marks === 2 ? 0.67 : 0.33) : 0;
+      return { type, marks, neg, explicit };
+    }
+
+    function addSnippedQuestion(imgResult, meta) {
+      const isAsync = typeof imgResult === 'object' && imgResult.tempId;
+      draftQuestions.push({
+        id: isAsync ? imgResult.tempId : ('q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+        image: isAsync ? imgResult.fallbackUrl : imgResult,
+        type: meta.type || 'MCQ',
+        marks: meta.marks || 1,
+        neg: meta.neg !== undefined ? meta.neg : 0.33,
+        answerKey: '',
+        autoDetected: meta.explicit
+      });
+      saveStateToDB();
+      renderQueue();
+    }
+
+    function autoDetectColumnPage() {
+      if (!pdfDoc || !pageTextItems.length) {
+        alert('Upload a text-based GATE PDF first to use 2-Column Auto-Detect.');
+        return;
+      }
+      const midX = overlayCanvas.width / 2;
+      // Find Q.1, Q.2, etc. anchors in Left Column then Right Column
+      const qAnchors = pageTextItems
+        .filter(it => /^Q\.?\s*\d+/i.test(it.str.trim()))
+        .map(it => ({ ...it, col: it.x < midX ? 0 : 1 }))
+        .sort((a, b) => a.col - b.col || a.y - b.y);
+
+      if (!qAnchors.length) {
+        alert('No explicit "Q.1 / Q.2" text anchors found on this page. Drag boxes directly over questions.');
+        return;
+      }
+
+      qAnchors.forEach((anc, idx) => {
+        const nextSameCol = qAnchors.slice(idx + 1).find(n => n.col === anc.col);
+        const x1 = anc.col === 0 ? 20 : midX + 5;
+        const x2 = anc.col === 0 ? midX - 5 : overlayCanvas.width - 20;
+        const y1 = Math.max(0, anc.y - 26);
+        const y2 = nextSameCol ? Math.max(y1 + 40, nextSameCol.y - 28) : overlayCanvas.height - 25;
+        const cropped = cropRegion(x1, y1, x2 - x1, y2 - y1);
+        const detected = detectTypeFromCorner(x1, y1, x2 - x1, y2 - y1);
+        addSnippedQuestion(cropped.dataUrl, detected);
+      });
+    }
+
+    function renderQueue() {
+      document.getElementById('queueCount').textContent = draftQuestions.length;
+      const list = document.getElementById('queueList');
+      if (!draftQuestions.length) {
+        list.innerHTML = `<div style="text-align:center; padding:30px 14px; color:#64748b; font-size:13px;">
+          Upload any 2-column GATE PDF on the left and drag with your finger, Apple Pencil, or mouse around each question.
+        </div>`;
+        return;
+      }
+
+      list.innerHTML = draftQuestions.map((q, idx) => `
+        <div class="q-card">
+          <div class="q-card-top">
+            <div>
+              <strong>Q.${idx + 1}</strong>
+              ${q.autoDetected ? `<span style="background:#dcfce7; color:#15803d; font-size:10.5px; font-weight:700; padding:2px 6px; border-radius:4px; margin-left:4px;">⚡ Auto: ${q.type}</span>` : ''}
+            </div>
+            <button class="btn btn-danger btn-sm" onclick="removeDraftQ(${idx})">✕</button>
+          </div>
+          <img class="q-thumb" src="${q.image}" />
+          <div class="q-controls">
+            <select class="input-box" style="padding:4px; font-size:12px;" onchange="updateDraftQ(${idx}, 'type', this.value)">
+              <option value="MCQ" ${q.type==='MCQ'?'selected':''}>MCQ</option>
+              <option value="MSQ" ${q.type==='MSQ'?'selected':''}>MSQ</option>
+              <option value="NAT" ${q.type==='NAT'?'selected':''}>NAT</option>
+            </select>
+            <select class="input-box" style="padding:4px; font-size:12px;" onchange="updateDraftMarks(${idx}, Number(this.value))">
+              <option value="1" ${q.marks===1?'selected':''}>+1 Mark</option>
+              <option value="2" ${q.marks===2?'selected':''}>+2 Marks</option>
+            </select>
+            <input type="text" class="input-box" style="padding:4px 6px; font-size:12px;"
+              placeholder="${q.type==='NAT'?'Ans (e.g. 2.5)':'Key (A / A,C)'}"
+              value="${q.answerKey || ''}"
+              onchange="updateDraftQ(${idx}, 'answerKey', this.value.trim().toUpperCase())" />
+          </div>
+        </div>
+        ${idx < draftQuestions.length - 1 ? `
+          <div class="merge-bridge">
+            <button class="merge-pill" onclick="mergeConsecutiveQ(${idx})">⇅ Merge Q.${idx+1} + Q.${idx+2}</button>
+          </div>
+        ` : ''}
+      `).join('');
+    }
+
+    function updateDraftQ(idx, key, val) {
+      draftQuestions[idx][key] = val;
+      if (key === 'type') {
+        draftQuestions[idx].neg = val === 'MCQ' ? (draftQuestions[idx].marks === 2 ? 0.67 : 0.33) : 0;
+      }
+      saveStateToDB();
+    }
+
+    function updateDraftMarks(idx, marks) {
+      draftQuestions[idx].marks = marks;
+      draftQuestions[idx].neg = draftQuestions[idx].type === 'MCQ' ? (marks === 2 ? 0.67 : 0.33) : 0;
+      saveStateToDB();
+    }
+
+    function removeDraftQ(idx) {
+      draftQuestions.splice(idx, 1);
+      saveStateToDB();
+      renderQueue();
+    }
+
+    function clearDraftQuestions() {
+      if (!confirm('Clear all snipped questions in the current builder?')) return;
+      draftQuestions = [];
+      saveStateToDB();
+      renderQueue();
+    }
+
+    async function mergeConsecutiveQ(idx) {
+      const q1 = draftQuestions[idx];
+      const q2 = draftQuestions[idx + 1];
+      if (!q1 || !q2) return;
+      const [i1, i2] = await Promise.all([loadImg(q1.image), loadImg(q2.image)]);
+      const c = document.createElement('canvas');
+      c.width = Math.max(i1.width, i2.width);
+      c.height = i1.height + i2.height + 10;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(i1, 0, 0);
+      ctx.drawImage(i2, 0, i1.height + 10);
+      q1.image = c.toDataURL('image/webp', 0.92);
+      q1.type = q2.type;
+      q1.marks = q2.marks;
+      q1.neg = q2.neg;
+      if (!q1.answerKey) q1.answerKey = q2.answerKey;
+      draftQuestions.splice(idx + 1, 1);
+      saveStateToDB();
+      renderQueue();
+    }
+
+    /* ==================== 5. CBT EXAM HALL ENGINE ==================== */
+    let examState = {
+      title: 'GATE Mock Test',
+      subject: 'General',
+      durationMin: 60,
+      remainingSec: 3600,
+      timerId: null,
+      questions: [],
+      responses: {},
+      status: {}, // 'not-visited' | 'not-answered' | 'answered' | 'marked' | 'ans-marked'
+      currentIdx: 0
+    };
+
+    function launchExamFromDraft() {
+      if (!draftQuestions.length) {
+        alert('Please snip at least 1 question before starting the CBT Exam!');
+        return;
+      }
+      const title = document.getElementById('testNameInput').value.trim() || `GATE Mock Test (${new Date().toLocaleDateString()})`;
+      const subject = document.getElementById('testSubjectInput').value;
+      const dur = parseInt(document.getElementById('testDurationInput').value, 10) || 60;
+      startCBTExam(title, subject, dur, JSON.parse(JSON.stringify(draftQuestions)));
+    }
+
+    function startCBTExam(title, subject, durationMin, questions) {
+      if (examState.timerId) clearInterval(examState.timerId);
+      examState = {
+        title,
+        subject,
+        durationMin,
+        remainingSec: durationMin * 60,
+        timerId: null,
+        questions,
+        responses: {},
+        status: {},
+        currentIdx: 0
+      };
+      questions.forEach((_, i) => examState.status[i] = i === 0 ? 'not-answered' : 'not-visited');
+
+      document.getElementById('examTitleDisplay').textContent = title;
+      document.getElementById('examSubjectBadge').textContent = subject;
+      updateNavBadges();
+      switchTab('exam');
+      renderExamQuestion();
+      renderPalette();
+
+      examState.timerId = setInterval(() => {
+        examState.remainingSec--;
+        const m = Math.floor(Math.max(0, examState.remainingSec) / 60);
+        const s = Math.max(0, examState.remainingSec) % 60;
+        document.getElementById('timerDisplay').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+        if (examState.remainingSec <= 0) {
+          clearInterval(examState.timerId);
+          submitCurrentExam(true);
+        }
+      }, 1000);
+    }
+
+    function renderExamQuestion() {
+      const idx = examState.currentIdx;
+      const q = examState.questions[idx];
+      if (!q) return;
+
+      if (examState.status[idx] === 'not-visited') {
+        examState.status[idx] = 'not-answered';
+      }
+
+      document.getElementById('cbtQNum').textContent = idx + 1;
+      document.getElementById('cbtQTypeBadge').textContent = q.type;
+      document.getElementById('cbtMarksInfo').textContent = `+${q.marks} / -${q.neg}`;
+      document.getElementById('cbtQImage').src = q.image;
+      setExamZoom('fit');
+
+      const resp = examState.responses[idx] || '';
+      const bar = document.getElementById('cbtResponseBar');
+
+      if (q.type === 'MCQ') {
+        bar.innerHTML = `<div class="option-group">
+          <strong style="font-size:13px;">Select Option:</strong>
+          ${['A','B','C','D'].map(opt => `
+            <button class="opt-btn ${resp === opt ? 'selected' : ''}" onclick="selectMCQ('${opt}')">${opt}</button>
+          `).join('')}
+        </div>`;
+      } else if (q.type === 'MSQ') {
+        const chosen = resp ? resp.split(',') : [];
+        bar.innerHTML = `<div class="option-group">
+          <strong style="font-size:13px;">Select One or More (MSQ):</strong>
+          ${['A','B','C','D'].map(opt => `
+            <button class="opt-btn ${chosen.includes(opt) ? 'selected' : ''}" onclick="toggleMSQ('${opt}')">${opt}</button>
+          `).join('')}
+        </div>`;
+      } else {
+        bar.innerHTML = `<div class="option-group">
+          <strong style="font-size:13px;">Enter Numerical Answer (NAT):</strong>
+          <input type="text" inputmode="decimal" class="input-box" style="width:180px; font-size:16px; font-weight:700;"
+            value="${resp}" placeholder="e.g. 14.25" oninput="setNAT(this.value)" />
+        </div>`;
+      }
+      renderPalette();
+    }
+
+    function setExamZoom(mode) {
+      const vp = document.getElementById('qImageViewport');
+      const img = document.getElementById('cbtQImage');
+      if (mode === 'fit') {
+        vp.classList.add('fit-mode');
+        img.style.width = '';
+      } else {
+        vp.classList.remove('fit-mode');
+        img.style.width = Math.round(mode * 100) + '%';
+      }
+    }
+
+    function selectMCQ(opt) {
+      examState.responses[examState.currentIdx] = opt;
+      renderExamQuestion();
+    }
+
+    function toggleMSQ(opt) {
+      const idx = examState.currentIdx;
+      let arr = examState.responses[idx] ? examState.responses[idx].split(',') : [];
+      if (arr.includes(opt)) arr = arr.filter(x => x !== opt);
+      else arr.push(opt);
+      arr.sort();
+      examState.responses[idx] = arr.join(',');
+      renderExamQuestion();
+    }
+
+    function setNAT(val) {
+      examState.responses[examState.currentIdx] = val.trim();
+    }
+
+    function clearCurrentResponse() {
+      delete examState.responses[examState.currentIdx];
+      examState.status[examState.currentIdx] = 'not-answered';
+      renderExamQuestion();
+    }
+
+    function saveAndNext() {
+      const idx = examState.currentIdx;
+      const hasAns = !!(examState.responses[idx] && examState.responses[idx].length > 0);
+      examState.status[idx] = hasAns ? 'answered' : 'not-answered';
+      if (idx + 1 < examState.questions.length) {
+        examState.currentIdx++;
+      }
+      renderExamQuestion();
+    }
+
+    function markForReviewAndNext() {
+      const idx = examState.currentIdx;
+      const hasAns = !!(examState.responses[idx] && examState.responses[idx].length > 0);
+      examState.status[idx] = hasAns ? 'ans-marked' : 'marked';
+      if (idx + 1 < examState.questions.length) {
+        examState.currentIdx++;
+      }
+      renderExamQuestion();
+    }
+
+    function navigateQuestion(delta) {
+      const next = examState.currentIdx + delta;
+      if (next >= 0 && next < examState.questions.length) {
+        examState.currentIdx = next;
+        renderExamQuestion();
+      }
+    }
+
+    function renderPalette() {
+      let cAns = 0, cNotAns = 0, cNotVis = 0, cMarked = 0;
+      const html = examState.questions.map((_, i) => {
+        const st = examState.status[i] || 'not-visited';
+        if (st === 'answered') cAns++;
+        else if (st === 'not-answered') cNotAns++;
+        else if (st === 'not-visited') cNotVis++;
+        else cMarked++;
+
+        return `<button class="pal-badge pal-btn st-${st} ${i === examState.currentIdx ? 'current' : ''}"
+          onclick="examState.currentIdx=${i}; renderExamQuestion();">${i + 1}</button>`;
+      }).join('');
+
+      document.getElementById('cbtPalette').innerHTML = html;
+      document.getElementById('cntAns').textContent = cAns;
+      document.getElementById('cntNotAns').textContent = cNotAns;
+      document.getElementById('cntNotVis').textContent = cNotVis;
+      document.getElementById('cntMarked').textContent = cMarked;
+    }
+
+    function evaluateAnswer(q, userAns) {
+      if (!userAns) return 'unattempted';
+      if (!q.answerKey) return 'unattempted';
+      if (q.type === 'NAT') {
+        const u = parseFloat(userAns);
+        if (isNaN(u)) return 'wrong';
+        if (q.answerKey.includes('TO') || q.answerKey.includes('-')) {
+          const parts = q.answerKey.split(/TO|–|-/).map(s => parseFloat(s.trim()));
+          if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
+            return (u >= parts[0] && u <= parts[1]) ? 'correct' : 'wrong';
+          }
+        }
+        const k = parseFloat(q.answerKey);
+        return Math.abs(u - k) <= 0.05 ? 'correct' : 'wrong';
+      }
+      return userAns.toUpperCase() === q.answerKey.toUpperCase() ? 'correct' : 'wrong';
+    }
+
+    function submitCurrentExam(auto = false) {
+      if (!examState.questions.length) return;
+      if (!auto && !confirm('Submit this mock test and save it to your Attempted Tests Folder?')) return;
+      if (examState.timerId) clearInterval(examState.timerId);
+
+      let score = 0, maxScore = 0, correct = 0, wrong = 0, unattempted = 0;
+      const detailed = examState.questions.map((q, idx) => {
+        maxScore += q.marks;
+        const userAns = examState.responses[idx] || '';
+        const verdict = evaluateAnswer(q, userAns);
+        let earned = 0;
+        if (verdict === 'correct') { correct++; earned = q.marks; }
+        else if (verdict === 'wrong') { wrong++; earned = -q.neg; }
+        else { unattempted++; }
+        score += earned;
+        return {
+          ...q,
+          qNum: idx + 1,
+          userAns,
+          verdict,
+          earned: Number(earned.toFixed(2))
+        };
+      });
+
+      const testRecord = {
+        id: 'test_' + Date.now(),
+        title: examState.title,
+        subject: examState.subject,
+        dateISO: new Date().toISOString(),
+        dateDisplay: new Date().toLocaleString(),
+        durationMin: examState.durationMin,
+        score: Number(score.toFixed(2)),
+        maxScore: Number(maxScore.toFixed(2)),
+        accuracy: maxScore > 0 ? Math.max(0, Math.round((score / maxScore) * 100)) : 0,
+        correct,
+        wrong,
+        unattempted,
+        questions: detailed
+      };
+
+      attemptedTests.unshift(testRecord);
+      saveStateToDB();
+      switchTab('archive');
+      openAnalysisModal(testRecord.id);
+    }
+
+    /* ==================== 6. ORGANIZED ATTEMPTED TESTS FOLDER ==================== */
+    let activeSubjectFilter = 'ALL';
+
+    function renderArchiveFolder() {
+      const kpiRow = document.getElementById('archiveKpiRow');
+      const totalTests = attemptedTests.length;
+      const avgAcc = totalTests ? Math.round(attemptedTests.reduce((a, t) => a + t.accuracy, 0) / totalTests) : 0;
+      const bestAcc = totalTests ? Math.max(...attemptedTests.map(t => t.accuracy)) : 0;
+
+      kpiRow.innerHTML = `
+        <div class="kpi-card"><div class="kpi-label">Total Attempted Tests</div><div class="kpi-val">${totalTests}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Average Score %</div><div class="kpi-val" style="color:#2563eb;">${avgAcc}%</div></div>
+        <div class="kpi-card"><div class="kpi-label">Best Test Accuracy</div><div class="kpi-val" style="color:#16a34a;">${bestAcc}%</div></div>
+        <div class="kpi-card"><div class="kpi-label">⭐ Bookmarked Questions</div><div class="kpi-val" style="color:#d97706;">${bookmarkedQuestions.length}</div></div>
+      `;
+
+      // Build Subject Folder Pills
+      const subjects = ['ALL', ...new Set(attemptedTests.map(t => t.subject || 'General'))];
+      document.getElementById('subjectFolderPills').innerHTML = subjects.map(sub => {
+        const cnt = sub === 'ALL' ? attemptedTests.length : attemptedTests.filter(t => (t.subject || 'General') === sub).length;
+        return `<button class="filter-pill ${activeSubjectFilter === sub ? 'active' : ''}"
+          onclick="activeSubjectFilter='${sub}'; renderArchiveFolder();">
+          ${sub === 'ALL' ? 'All Folders' : '📂 ' + sub} (${cnt})
+        </button>`;
+      }).join('');
+
+      const query = (document.getElementById('archiveSearchInput')?.value || '').toLowerCase();
+      const sortBy = document.getElementById('archiveSortSelect')?.value || 'newest';
+
+      let list = attemptedTests.filter(t => {
+        const matchSub = activeSubjectFilter === 'ALL' || (t.subject || 'General') === activeSubjectFilter;
+        const matchSearch = t.title.toLowerCase().includes(query);
+        return matchSub && matchSearch;
+      });
+
+      if (sortBy === 'highest') list.sort((a, b) => b.accuracy - a.accuracy);
+      else if (sortBy === 'lowest') list.sort((a, b) => a.accuracy - b.accuracy);
+      else if (sortBy === 'name') list.sort((a, b) => a.title.localeCompare(b.title));
+
+      const grid = document.getElementById('archiveTestGrid');
+      if (!list.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:40px; background:#fff; border-radius:12px; border:1px dashed #cbd5e1; color:#64748b;">
+          No attempted tests found in this folder yet. Build and submit a test to see it organized here!
+        </div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(t => {
+        const bmCount = bookmarkedQuestions.filter(b => b.testId === t.id).length;
+        const totalQ = t.questions.length || 1;
+        const cPct = (t.correct / totalQ) * 100;
+        const wPct = (t.wrong / totalQ) * 100;
+
+        return `
+          <div class="test-card">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+              <div>
+                <span class="subject-tag">📂 ${t.subject || 'General'}</span>
+                <h3 style="margin:6px 0 2px; font-size:16px;">${t.title}</h3>
+                <div style="font-size:11.5px; color:#64748b;">${t.dateDisplay} • ${t.questions.length} Qs</div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:18px; font-weight:800; color:#1d4ed8;">${t.score} / ${t.maxScore}</div>
+                <div style="font-size:11.5px; font-weight:700; color:#16a34a;">${t.accuracy}% Score</div>
+              </div>
+            </div>
+
+            <div class="progress-bar-bg" title="Green: Correct, Red: Wrong, Gray: Unattempted">
+              <div style="width:${cPct}%; background:#22c55e;"></div>
+              <div style="width:${wPct}%; background:#ef4444;"></div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; font-size:12px; color:#475569; font-weight:600;">
+              <span>✔ ${t.correct} Correct</span>
+              <span>✘ ${t.wrong} Wrong</span>
+              <span>• ${t.unattempted} Left</span>
+              <span style="color:#d97706;">⭐ ${bmCount} Bookmarked</span>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:4px;">
+              <button class="btn btn-primary btn-sm" style="flex:1;" onclick="openAnalysisModal('${t.id}')">📊 Analysis & Bookmark</button>
+              <button class="btn btn-amber btn-sm" onclick="generateTestPDF('${t.id}')">📄 PDF</button>
+              <button class="btn btn-sm" onclick="reattemptTest('${t.id}')">🔁 Re-Attempt</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteTest('${t.id}')">🗑</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function reattemptTest(testId) {
+      const t = attemptedTests.find(x => x.id === testId);
+      if (!t) return;
+      startCBTExam(t.title + ' (Re-Attempt)', t.subject, t.durationMin || 60, JSON.parse(JSON.stringify(t.questions)));
+    }
+
+    function deleteTest(testId) {
+      if (!confirm('Delete this attempted test from your folder? (Your bookmarked questions will remain safely saved in the Bookmarks folder.)')) return;
+      attemptedTests = attemptedTests.filter(t => t.id !== testId);
+      saveStateToDB();
+      renderArchiveFolder();
+    }
+
+    /* ==================== 7. POST-TEST ANALYSIS & QUESTION BOOKMARKING ==================== */
+    function openAnalysisModal(testId) {
+      const t = attemptedTests.find(x => x.id === testId);
+      if (!t) return;
+
+      document.getElementById('modalTestTitle').textContent = `${t.title} — Detailed Analysis`;
+      document.getElementById('modalTestSub').textContent = `Folder: ${t.subject} | Score: ${t.score}/${t.maxScore} (${t.accuracy}%) | Bookmark any unsolvable question below`;
+      document.getElementById('modalPdfBtn').onclick = () => generateTestPDF(t.id);
+
+      const body = document.getElementById('analysisModalBody');
+      body.innerHTML = t.questions.map((q, idx) => {
+        const bmId = `${t.id}_q${idx}`;
+        const existingBm = bookmarkedQuestions.find(b => b.bmId === bmId);
+        const verdictBadge = q.verdict === 'correct'
+          ? `<span style="background:#dcfce7; color:#15803d; padding:3px 8px; border-radius:6px; font-weight:700; font-size:12px;">✔ Correct (+${q.earned})</span>`
+          : q.verdict === 'wrong'
+          ? `<span style="background:#fee2e2; color:#b91c1c; padding:3px 8px; border-radius:6px; font-weight:700; font-size:12px;">✘ Wrong (${q.earned})</span>`
+          : `<span style="background:#e2e8f0; color:#475569; padding:3px 8px; border-radius:6px; font-weight:700; font-size:12px;">• Unattempted (0)</span>`;
+
+        return `
+          <div class="analysis-q-item ${existingBm ? 'is-bookmarked' : ''}" id="an_item_${bmId}">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+              <div>
+                <strong>Q.${q.qNum} (${q.type})</strong> ${verdictBadge}
+                <span style="margin-left:8px; font-size:12.5px;">Your Ans: <b>${q.userAns || '—'}</b> | Official Key: <b style="color:#15803d;">${q.answerKey || 'Not Set'}</b></span>
+              </div>
+
+              <div style="display:flex; gap:6px; align-items:center;">
+                <select id="bm_reason_${bmId}" class="input-box" style="padding:4px 7px; font-size:12px;">
+                  <option value="Unsolvable" ${existingBm?.reason==='Unsolvable'?'selected':''}>🔴 Unsolvable</option>
+                  <option value="Conceptual Gap" ${existingBm?.reason==='Conceptual Gap'?'selected':''}>🧠 Conceptual Gap</option>
+                  <option value="Calculation Mistake" ${existingBm?.reason==='Calculation Mistake'?'selected':''}>🧮 Calculation Mistake</option>
+                  <option value="Formula / Trick" ${existingBm?.reason==='Formula / Trick'?'selected':''}>⚡ Formula / Trick</option>
+                </select>
+                <button class="btn ${existingBm ? 'btn-amber' : 'btn-dark'} btn-sm"
+                  onclick="toggleBookmarkQuestion('${t.id}', ${idx})">
+                  ${existingBm ? '⭐ Bookmarked' : '☆ Bookmark Question'}
+                </button>
+              </div>
+            </div>
+
+            <img src="${q.image}" style="max-width:100%; max-height:280px; object-fit:contain; background:#fff; border:1px solid #cbd5e1; border-radius:8px; padding:6px;" />
+
+            <div style="margin-top:8px;">
+              <input type="text" id="bm_note_${bmId}" class="input-box" style="width:100%; font-size:12px;"
+                placeholder="Optional note / formula reminder for this question..."
+                value="${existingBm?.note || ''}"
+                onchange="updateBookmarkNote('${bmId}', this.value)" />
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('analysisModal').classList.add('open');
+    }
+
+    function closeAnalysisModal() {
+      document.getElementById('analysisModal').classList.remove('open');
+      renderArchiveFolder();
+      renderBookmarksFolder();
+    }
+
+    function toggleBookmarkQuestion(testId, qIdx) {
+      const t = attemptedTests.find(x => x.id === testId);
+      if (!t) return;
+      const q = t.questions[qIdx];
+      const bmId = `${testId}_q${qIdx}`;
+      const existingIdx = bookmarkedQuestions.findIndex(b => b.bmId === bmId);
+
+      if (existingIdx >= 0) {
+        bookmarkedQuestions.splice(existingIdx, 1);
+      } else {
+        const reason = document.getElementById(`bm_reason_${bmId}`)?.value || 'Unsolvable';
+        const note = document.getElementById(`bm_note_${bmId}`)?.value || '';
+        bookmarkedQuestions.unshift({
+          bmId,
+          testId: t.id,
+          testTitle: t.title,
+          subject: t.subject || 'General',
+          savedDate: new Date().toLocaleDateString(),
+          reason,
+          note,
+          ...q
+        });
+      }
+      saveStateToDB();
+      openAnalysisModal(testId);
+    }
+
+    function updateBookmarkNote(bmId, noteVal) {
+      const item = bookmarkedQuestions.find(b => b.bmId === bmId);
+      if (item) {
+        item.note = noteVal;
+        saveStateToDB();
+      }
+    }
+
+    /* ==================== 8. DEDICATED BOOKMARKED QUESTIONS FOLDER ==================== */
+    let activeBmReason = 'ALL';
+
+    function setBmReasonFilter(reason, btnEl) {
+      activeBmReason = reason;
+      document.querySelectorAll('#bmReasonPills .filter-pill').forEach(p => p.classList.remove('active'));
+      btnEl.classList.add('active');
+      renderBookmarksFolder();
+    }
+
+    function getFilteredBookmarks() {
+      const subFilter = document.getElementById('bmSubjectFilter')?.value || 'ALL';
+      return bookmarkedQuestions.filter(b => {
+        const mReason = activeBmReason === 'ALL' || b.reason === activeBmReason;
+        const mSub = subFilter === 'ALL' || (b.subject || 'General') === subFilter;
+        return mReason && mSub;
+      });
+    }
+
+    function renderBookmarksFolder() {
+      // Populate Subject dropdown
+      const subSel = document.getElementById('bmSubjectFilter');
+      const prevSub = subSel.value;
+      const subs = ['ALL', ...new Set(bookmarkedQuestions.map(b => b.subject || 'General'))];
+      subSel.innerHTML = subs.map(s => `<option value="${s}">${s === 'ALL' ? 'All Subject Folders' : '📂 ' + s}</option>`).join('');
+      if (subs.includes(prevSub)) subSel.value = prevSub;
+
+      const list = getFilteredBookmarks();
+      const hideAns = document.getElementById('bmHideAnswersChk')?.checked || false;
+      const grid = document.getElementById('bookmarksGrid');
+
+      if (!list.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:45px; background:#fff; border-radius:12px; border:1px dashed #cbd5e1; color:#64748b;">
+          No bookmarked questions in this filter yet.<br>Open any completed test in <b>📁 Attempted Tests → 📊 Analysis & Bookmark</b> and click <b>☆ Bookmark Question</b>!
+        </div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(b => `
+        <div class="bm-card">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+            <div>
+              <span class="subject-tag">📂 ${b.subject}</span>
+              <span style="background:#fef3c7; color:#92400e; padding:3px 8px; border-radius:6px; font-size:11px; font-weight:700; margin-left:4px;">${b.reason}</span>
+              <div style="font-weight:800; font-size:14px; margin-top:6px;">${b.testTitle} — Q.${b.qNum} (${b.type})</div>
+            </div>
+            <button class="btn btn-danger btn-sm" onclick="removeBookmarkDirect('${b.bmId}')">Remove ★</button>
+          </div>
+
+          <img class="bm-img" src="${b.image}" />
+
+          ${b.note ? `<div style="background:#f8fafc; border-left:3px solid #3b82f6; padding:6px 10px; font-size:12px; color:#334155;">📝 <b>Note:</b> ${b.note}</div>` : ''}
+
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:12.5px; background:#f1f5f9; padding:7px 10px; border-radius:7px;">
+            <span>Your Attempt: <b>${b.userAns || 'Unattempted'}</b></span>
+            <span>Official Key: <b style="color:#15803d;">${hideAns ? '🙈 Hidden' : (b.answerKey || 'Not Set')}</b></span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function removeBookmarkDirect(bmId) {
+      bookmarkedQuestions = bookmarkedQuestions.filter(b => b.bmId !== bmId);
+      saveStateToDB();
+      renderBookmarksFolder();
+    }
+
+    function practiceBookmarkedMiniTest() {
+      const list = getFilteredBookmarks();
+      if (!list.length) {
+        alert('No bookmarked questions available to practice!');
+        return;
+      }
+      const dur = Math.max(10, list.length * 3);
+      startCBTExam(`⭐ Bookmarked Revision (${list.length} Qs)`, 'Bookmarked Vault', dur, JSON.parse(JSON.stringify(list)));
+    }
+
+    /* ==================== 9. MULTI-PAGE A4 PDF REPORT GENERATOR ==================== */
+    async function generateTestPDF(testId) {
+      const t = attemptedTests.find(x => x.id === testId);
+      if (!t || !window.jspdf) return;
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF('p', 'mm', 'a4');
+
+      doc.setFillColor(15, 23, 42);
+      doc.rect(0, 0, 210, 28, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(15);
+      doc.text(`GATE CBT Report: ${t.title}`, 12, 12);
+      doc.setFontSize(10);
+      doc.text(`Candidate: Dibtesh | Folder: ${t.subject} | Score: ${t.score}/${t.maxScore} (${t.accuracy}%)`, 12, 20);
+
+      let y = 36;
+      for (let i = 0; i < t.questions.length; i++) {
+        const q = t.questions[i];
+        const img = await loadImg(q.image);
+        const maxW = 180;
+        const ratio = img.height / img.width;
+        const imgH = Math.min(85, maxW * ratio);
+
+        if (y + imgH + 22 > 282) {
+          doc.addPage();
+          y = 16;
+        }
+
+        doc.setTextColor(15, 23, 42);
+        doc.setFontSize(11);
+        const isBm = bookmarkedQuestions.some(b => b.bmId === `${t.id}_q${i}`) ? ' [BOOKMARKED]' : '';
+        doc.text(`Q.${q.qNum} (${q.type}) | Your Ans: ${q.userAns || '-'} | Key: ${q.answerKey || '-'} | Marks: ${q.earned}${isBm}`, 12, y);
+        y += 4;
+        doc.addImage(q.image, 'WEBP', 12, y, maxW, imgH);
+        y += imgH + 10;
+      }
+
+      doc.save(`${t.title.replace(/[^a-z0-9]/gi, '_')}_Report.pdf`);
+    }
+
+    /* ==================== 10. BACKUP, RESTORE & OFFLINE SELF-SAVE ==================== */
+    function exportAllBackup() {
+      const payload = {
+        app: 'GATE_CBT_Studio_iPad_Dibtesh',
+        exportedAt: new Date().toISOString(),
+        draftQuestions,
+        attemptedTests,
+        bookmarkedQuestions
+      };
+      const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Dibtesh_GATE_Vault_Backup_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+    }
+
+    function importAllBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (data.draftQuestions) draftQuestions = data.draftQuestions;
+          if (data.attemptedTests) attemptedTests = data.attemptedTests;
+          if (data.bookmarkedQuestions) bookmarkedQuestions = data.bookmarkedQuestions;
+          saveStateToDB();
+          renderQueue();
+          renderArchiveFolder();
+          renderBookmarksFolder();
+          alert('Vault restored successfully!');
+        } catch (err) {
+          alert('Invalid backup JSON file.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function downloadSelfHTML() {
+      const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([html], { type: 'text/html' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'GATE_CBT_Studio_iPad_Dibtesh.html';
+      a.click();
+    }
+
+    /* ==================== 11. OFFICIAL TCS iON CALCULATOR LOGIC ==================== */
+    let calcDeg = true;
+    let calcMemVal = 0;
+    let calcBuffer = '';
+
+    function toggleCalc() {
+      document.getElementById('tcsCalc').classList.toggle('open');
+    }
+
+    // Draggable calculator header
+    (function makeCalcDraggable() {
+      const box = document.getElementById('tcsCalc');
+      const hdr = document.getElementById('tcsCalcHeader');
+      let drag = false, ox = 0, oy = 0;
+      hdr.addEventListener('pointerdown', e => {
+        drag = true; ox = e.clientX - box.offsetLeft; oy = e.clientY - box.offsetTop;
+      });
+      window.addEventListener('pointermove', e => {
+        if (!drag) return;
+        box.style.left = Math.max(0, e.clientX - ox) + 'px';
+        box.style.top = Math.max(0, e.clientY - oy) + 'px';
+        box.style.right = 'auto';
+      });
+      window.addEventListener('pointerup', () => drag = false);
+    })();
+
+    function calcChar(ch) {
+      calcBuffer += ch;
+      document.getElementById('calcExpr').value = calcBuffer;
+    }
+
+    function calcConst(c) {
+      calcBuffer += (c === 'pi' ? Math.PI : Math.E);
+      document.getElementById('calcExpr').value = calcBuffer;
+    }
+
+    function calcOp(op) {
+      if (op === 'mod') calcBuffer += '%';
+      else if (op === 'E') calcBuffer += 'e';
+      else if (op === 'logy') calcBuffer += ' logy ';
+      else if (op === 'yroot') calcBuffer += ' yroot ';
+      document.getElementById('calcExpr').value = calcBuffer;
+    }
+
+    function calcBack() {
+      calcBuffer = calcBuffer.slice(0, -1);
+      document.getElementById('calcExpr').value = calcBuffer;
+    }
+
+    function calcClear() {
+      calcBuffer = '';
+      document.getElementById('calcExpr').value = '';
+      document.getElementById('calcOut').value = '0';
+    }
+
+    function calcNeg() {
+      const v = parseFloat(document.getElementById('calcOut').value);
+      if (!isNaN(v)) {
+        const res = -v;
+        document.getElementById('calcOut').value = res;
+        calcBuffer = String(res);
+      }
+    }
+
+    function calcUnary(fn) {
+      let val = parseFloat(document.getElementById('calcOut').value);
+      if (calcBuffer) {
+        try { val = evalMath(calcBuffer); } catch (e) {}
+      }
+      if (isNaN(val)) return;
+      const toRad = x => calcDeg ? (x * Math.PI / 180) : x;
+      const fromRad = x => calcDeg ? (x * 180 / Math.PI) : x;
+      let res = val;
+      switch (fn) {
+        case 'sin': res = Math.sin(toRad(val)); break;
+        case 'cos': res = Math.cos(toRad(val)); break;
+        case 'tan': res = Math.tan(toRad(val)); break;
+        case 'asin': res = fromRad(Math.asin(val)); break;
+        case 'acos': res = fromRad(Math.acos(val)); break;
+        case 'atan': res = fromRad(Math.atan(val)); break;
+        case 'sinh': res = Math.sinh(val); break;
+        case 'cosh': res = Math.cosh(val); break;
+        case 'tanh': res = Math.tanh(val); break;
+        case 'asinh': res = Math.asinh(val); break;
+        case 'acosh': res = Math.acosh(val); break;
+        case 'atanh': res = Math.atanh(val); break;
+        case 'ln': res = Math.log(val); break;
+        case 'log10': res = Math.log10(val); break;
+        case 'log2': res = Math.log2(val); break;
+        case 'exp': res = Math.exp(val); break;
+        case 'pow10': res = Math.pow(10, val); break;
+        case 'sqr': res = val * val; break;
+        case 'cube': res = val * val * val; break;
+        case 'sqrt': res = Math.sqrt(val); break;
+        case 'cbrt': res = Math.cbrt(val); break;
+        case 'abs': res = Math.abs(val); break;
+        case 'inv': res = 1 / val; break;
+        case 'fact':
+          res = 1;
+          for (let i = 2; i <= Math.min(170, Math.floor(val)); i++) res *= i;
+          break;
+      }
+      document.getElementById('calcExpr').value = `${fn}(${val})`;
+      document.getElementById('calcOut').value = Number(res.toPrecision(14));
+      calcBuffer = String(res);
+    }
+
+    function evalMath(expr) {
+      let clean = expr.replace(/\^/g, '**');
+      if (clean.includes(' logy ')) {
+        const [x, y] = clean.split(' logy ').map(Number);
+        return Math.log(x) / Math.log(y);
+      }
+      if (clean.includes(' yroot ')) {
+        const [x, y] = clean.split(' yroot ').map(Number);
+        return Math.pow(x, 1 / y);
+      }
+      if (!/^[0-9+\-*/().%eE*\s]+$/.test(clean)) throw new Error('Invalid');
+      return Function('"use strict";return (' + clean + ')')();
+    }
+
+    function calcEval() {
+      if (!calcBuffer) return;
+      try {
+        const res = evalMath(calcBuffer);
+        document.getElementById('calcOut').value = Number(res.toPrecision(14));
+        calcBuffer = String(res);
+      } catch (e) {
+        document.getElementById('calcOut').value = 'Error';
+      }
+    }
+
+    function calcMem(cmd) {
+      const cur = parseFloat(document.getElementById('calcOut').value) || 0;
+      if (cmd === 'MC') calcMemVal = 0;
+      if (cmd === 'MR') { calcBuffer = String(calcMemVal); document.getElementById('calcOut').value = calcMemVal; }
+      if (cmd === 'MS') calcMemVal = cur;
+      if (cmd === 'M+') calcMemVal += cur;
+      if (cmd === 'M-') calcMemVal -= cur;
+    }
+
+    initDB();
+  </script>
+</body>
+</html>
