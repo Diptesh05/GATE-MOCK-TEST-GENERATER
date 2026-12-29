@@ -8,11 +8,12 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="GATE CBT Pro" />
   <meta name="theme-color" content="#0f172a" />
-  <title>GATE CBT Studio — Cross-Device Cloud Sync (Dibtesh)</title>
+  <title>GATE CBT Studio — Auto-Key & Cloud Sync (Dibtesh)</title>
 
-  <!-- PDF.js & jsPDF -->
+  <!-- PDF.js, jsPDF & Tesseract.js OCR for Scanned PDFs & Answer Key Screenshots -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
   <style>
     :root {
@@ -186,7 +187,7 @@
     /* ==================== TAB 1: BUILDER ==================== */
     .builder-layout {
       display: grid;
-      grid-template-columns: 1fr 375px;
+      grid-template-columns: 1fr 385px;
       width: 100%;
       height: 100%;
     }
@@ -286,7 +287,7 @@
       pointer-events: none;
     }
 
-    .split-hud {
+    .mode-hud {
       background: #fef3c7;
       border-bottom: 2px solid #f59e0b;
       color: #92400e;
@@ -297,6 +298,12 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+    }
+
+    .mode-hud.key-mode {
+      background: #ede9fe;
+      border-bottom-color: #7c3aed;
+      color: #4c1d95;
     }
 
     .queue-pane {
@@ -358,7 +365,7 @@
 
     .q-controls {
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-columns: 82px 86px 1fr;
       gap: 5px;
       align-items: center;
     }
@@ -445,7 +452,7 @@
 
     .q-image-viewport.fit-mode img {
       max-width: 100%;
-      max-height: calc(100vh - 255px - var(--safe-top));
+      max-height: calc(100vh - 260px - var(--safe-top));
       width: auto;
       height: auto;
       object-fit: contain;
@@ -486,6 +493,25 @@
       color: #fff;
       border-color: #1d4ed8;
     }
+
+    .nat-pad {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .nat-key {
+      padding: 6px 11px;
+      border: 1px solid #94a3b8;
+      background: #fff;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .nat-key:active { background: #e2e8f0; }
 
     .cbt-footer-actions {
       padding: 8px 14px;
@@ -583,7 +609,7 @@
       outline-offset: 1px;
     }
 
-    /* ==================== FOLDER VIEWS (UNATTEMPTED, ATTEMPTED, BOOKMARKS) ==================== */
+    /* ==================== FOLDER VIEWS ==================== */
     .folder-view {
       width: 100%;
       height: 100%;
@@ -786,6 +812,23 @@
       background: #fffbeb;
     }
 
+    .parsed-key-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .parsed-key-table th, .parsed-key-table td {
+      border: 1px solid #cbd5e1;
+      padding: 6px 8px;
+      text-align: left;
+    }
+
+    .parsed-key-table th {
+      background: #f1f5f9;
+      font-weight: 700;
+    }
+
     /* ==================== OFFICIAL TCS iON SCIENTIFIC CALCULATOR ==================== */
     .tcs-calc {
       position: fixed;
@@ -871,7 +914,7 @@
         1. ✂ Build Test <span class="badge-pill" id="navDraftCount">0</span>
       </button>
       <button class="nav-tab" data-tab="unattempted" onclick="switchTab('unattempted')">
-        2. 📂 Unattempted Tests <span class="badge-pill" id="navUnattemptedCount">0</span>
+        2. 📂 Unattempted <span class="badge-pill" id="navUnattemptedCount">0</span>
       </button>
       <button class="nav-tab" data-tab="exam" onclick="switchTab('exam')">
         3. 🖥 CBT Hall <span class="badge-pill" id="navQCount">0</span>
@@ -903,7 +946,7 @@
         <!-- Left: PDF Viewport -->
         <div class="pdf-pane">
           <div class="meta-strip">
-            <input type="text" id="testNameInput" class="input-box" style="flex:1; min-width:165px; font-weight:700;" placeholder="Enter Test Name (e.g., GATE 2025 XE Thermo)" />
+            <input type="text" id="testNameInput" class="input-box" style="flex:1; min-width:160px; font-weight:700;" placeholder="Enter Test Name (e.g., GATE 2025 XE Thermo)" />
             <select id="testSubjectInput" class="input-box" style="font-weight:600;">
               <option value="Thermodynamics">Folder: Thermodynamics</option>
               <option value="Fluid Mechanics">Folder: Fluid Mechanics</option>
@@ -913,40 +956,48 @@
               <option value="GATE XE Full Mock">Folder: GATE XE Full Mock</option>
               <option value="General Aptitude">Folder: General Aptitude</option>
             </select>
-            <input type="number" id="testDurationInput" class="input-box" style="width:72px;" value="60" min="5" max="240" />
+            <input type="number" id="testDurationInput" class="input-box" style="width:68px;" value="60" min="5" max="240" />
             <span style="font-size:12px; font-weight:600; color:#475569;">min</span>
           </div>
 
           <div class="pdf-toolbar">
-            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
               <div class="file-btn-wrap btn btn-primary btn-sm">
                 <span id="uploadBtnLabel">📄 Upload PDF</span>
                 <input type="file" id="pdfUpload" accept=".pdf,application/pdf,application/octet-stream" onchange="handlePDFUpload(event)" />
               </div>
-              <button class="btn btn-dark btn-sm" onclick="changePDFPage(-1)">◀ Prev</button>
+              <button class="btn btn-dark btn-sm" onclick="changePDFPage(-1)">◀</button>
               <span id="pageIndicator" style="font-weight:700;">Page 0 / 0</span>
-              <button class="btn btn-dark btn-sm" onclick="changePDFPage(1)">Next ▶</button>
+              <button class="btn btn-dark btn-sm" onclick="changePDFPage(1)">▶</button>
             </div>
 
-            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
               <button id="splitModeBtn" class="btn btn-amber btn-sm" onclick="toggleSplitMode()">
-                ✂ 2-Part Split: OFF
+                ✂ 2-Part: OFF
               </button>
-              <button class="btn btn-sm" onclick="autoDetectColumnPage()">⚡ Auto-Detect 2-Col</button>
+              <button id="keySnipModeBtn" class="btn btn-purple btn-sm" onclick="toggleKeySnipMode()">
+                🔑 Snip Answer Key
+              </button>
+              <button class="btn btn-sm" onclick="autoDetectColumnPage()">⚡ Auto 2-Col</button>
             </div>
           </div>
 
-          <div id="splitHud" class="split-hud">
-            <span>✂ Part 1 captured! Now drag Part 2 (top of next column/page) to stitch into 1 question.</span>
-            <button class="btn btn-sm btn-danger" onclick="cancelSplitPart()">Cancel</button>
+          <div id="splitHud" class="mode-hud">
+            <span>✂ 2-Part Split Active: Part 1 captured! Now drag Part 2 (top of next column/page) to stitch into 1 question.</span>
+            <button class="btn btn-sm btn-danger" onclick="cancelModes()">Cancel</button>
+          </div>
+
+          <div id="keySnipHud" class="mode-hud key-mode">
+            <span>🔑 Answer Key Reader Active: Drag a box around the Answer Key table on this page to auto-fill all 20–30 answers!</span>
+            <button class="btn btn-sm btn-danger" onclick="cancelModes()">Cancel</button>
           </div>
 
           <div class="canvas-scroll-area" id="canvasScrollArea">
             <div class="empty-pdf-hint" id="emptyPdfHint">
               <div style="font-size:36px; margin-bottom:8px;">📄</div>
               <strong style="font-size:16px; color:#fff;">Tap "📄 Upload PDF" Above</strong>
-              <p style="max-width:360px; font-size:13px; line-height:1.45;">
-                Snip questions on your iPad, then tap <b>💾 Save to Unattempted</b> to queue the test for later on your Dell laptop or iPad!
+              <p style="max-width:380px; font-size:13px; line-height:1.45;">
+                Snip your questions, then go to the last page of your PDF and tap <b>🔑 Snip Answer Key</b> to read all 20–30 answers automatically!
               </p>
             </div>
             <div class="canvas-wrapper" id="canvasWrapper">
@@ -962,9 +1013,12 @@
             <div style="display:flex; justify-content:space-between; align-items:center;">
               <div>
                 <strong style="font-size:13.5px;">Snipped Questions (<span id="queueCount">0</span>)</strong>
-                <span id="editingBadge" style="display:none; background:#fef3c7; color:#92400e; font-size:10.5px; font-weight:700; padding:2px 6px; border-radius:4px; margin-left:4px;">Editing Saved Test</span>
+                <span id="editingBadge" style="display:none; background:#fef3c7; color:#92400e; font-size:10.5px; font-weight:700; padding:2px 6px; border-radius:4px; margin-left:4px;">Editing</span>
               </div>
-              <button class="btn btn-sm" onclick="clearDraftQuestions()">Clear</button>
+              <div style="display:flex; gap:4px;">
+                <button class="btn btn-purple btn-sm" onclick="openAnswerKeyModal()" title="Scan last page, upload answer screenshot, or paste keys">🔑 Keys</button>
+                <button class="btn btn-sm" onclick="clearDraftQuestions()">Clear</button>
+              </div>
             </div>
 
             <div class="queue-actions-row">
@@ -980,7 +1034,7 @@
           <div class="queue-list" id="queueList">
             <div style="text-align:center; padding:30px 14px; color:#64748b; font-size:13px;">
               Upload any 2-column GATE PDF on the left and drag with your Apple Pencil, finger, or mouse around each question.<br><br>
-              Once finished, click <b>💾 Save to Unattempted</b> so you can attempt it anytime from your <b>📂 Unattempted Tests</b> folder on your laptop or iPad!
+              At the end of your PDF, tap <b>🔑 Snip Answer Key</b> (or <b>🔑 Keys</b>) to read all answers automatically!
             </div>
           </div>
         </div>
@@ -1166,6 +1220,57 @@
 
   </main>
 
+  <!-- ==================== ANSWER KEY AUTO-READER MODAL ==================== -->
+  <div class="modal-backdrop" id="answerKeyModal">
+    <div class="modal-box" style="max-width:740px;">
+      <div class="modal-header">
+        <strong>🔑 Auto-Read Answer Key (PDF / Screenshot / Text)</strong>
+        <button class="btn btn-danger btn-sm" onclick="document.getElementById('answerKeyModal').classList.remove('open')">✕ Close</button>
+      </div>
+      <div class="modal-body" style="font-size:13px;">
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button class="btn btn-primary btn-sm" onclick="scanLastPagesOfPDF()">⚡ Auto-Scan Last Page(s) of PDF</button>
+          <div class="file-btn-wrap btn btn-purple btn-sm">
+            <span>🖼 Upload Answer Key Screenshot</span>
+            <input type="file" accept="image/*" onchange="handleAnswerKeyImageUpload(event)" />
+          </div>
+          <button class="btn btn-amber btn-sm" onclick="document.getElementById('answerKeyModal').classList.remove('open'); toggleKeySnipMode(true);">
+            ✂ Snip Box on Current PDF Page
+          </button>
+        </div>
+
+        <div>
+          <label style="font-weight:700; font-size:12px;">Extracted / Editable Answer Key Text (Format: 1. A, 2. B,C, 3. 14.25, 4. 2.1 to 2.4)</label>
+          <textarea id="rawAnswerKeyText" class="input-box" rows="5" style="width:100%; margin-top:4px; font-family:monospace; font-size:12.5px;"
+            placeholder="Snip the answer key box from your PDF, upload a screenshot, or paste keys here..."
+            oninput="parseAndPreviewAnswerKeys(this.value)"></textarea>
+        </div>
+
+        <div id="keyReaderStatus" style="font-weight:700; color:#1d4ed8; font-size:12.5px;"></div>
+
+        <div style="max-height:240px; overflow-y:auto; border:1px solid #cbd5e1; border-radius:8px;">
+          <table class="parsed-key-table">
+            <thead>
+              <tr>
+                <th>Q.No</th>
+                <th>Detected Type</th>
+                <th>Parsed Answer Key</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="parsedKeyPreviewBody">
+              <tr><td colspan="4" style="text-align:center; color:#64748b;">No keys parsed yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button class="btn btn-success" onclick="applyParsedKeysToDraft()">✔ Apply All Keys & Types to Questions</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== POST-TEST ANALYSIS & BOOKMARKING MODAL ==================== -->
   <div class="modal-backdrop" id="analysisModal">
     <div class="modal-box">
@@ -1209,9 +1314,6 @@
         <div>
           <label style="font-weight:700; font-size:12px;">GitHub Personal Access Token (Contents: Read & Write)</label>
           <input type="password" id="ghTokenInput" class="input-box" style="width:100%; margin-top:3px;" placeholder="github_pat_... or ghp_..." />
-          <div style="font-size:11.5px; color:#64748b; margin-top:4px;">
-            Create at: <b>GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens</b> → Select repository <b>GATE-MOCK-TEST-GENERATER</b> → Set <b>Contents: Read and write</b>.
-          </div>
         </div>
 
         <div id="syncStatusLog" style="background:#f8fafc; border:1px solid #cbd5e1; padding:8px 10px; border-radius:7px; font-size:12px; font-family:monospace;">
@@ -1312,7 +1414,7 @@
   </div>
 
   <script>
-    /* ==================== 0. IPADOS HOME SCREEN ICON ==================== */
+    /* ==================== 0. IPADOS HOME SCREEN ICON & OCR ENGINE ==================== */
     (function generateAppleTouchIcon() {
       try {
         const c = document.createElement('canvas');
@@ -1336,6 +1438,30 @@
         document.head.appendChild(link);
       } catch (e) {}
     })();
+
+    let ocrWorkerPromise = null;
+    function getOCRWorker() {
+      if (!window.Tesseract) return Promise.resolve(null);
+      if (!ocrWorkerPromise) {
+        ocrWorkerPromise = Tesseract.createWorker('eng').catch(() => null);
+      }
+      return ocrWorkerPromise;
+    }
+
+    async function runOCRSubRegion(sourceCanvas, sx, sy, sw, sh, scale = 2.2) {
+      const worker = await getOCRWorker();
+      if (!worker) return '';
+      const c = document.createElement('canvas');
+      c.width = Math.max(20, Math.round(sw * scale));
+      c.height = Math.max(20, Math.round(sh * scale));
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.filter = 'grayscale(100%) contrast(175%)';
+      ctx.drawImage(sourceCanvas, sx, sy, sw, sh, 0, 0, c.width, c.height);
+      const { data } = await worker.recognize(c);
+      return (data && data.text) ? data.text : '';
+    }
 
     /* ==================== 1. INDEXEDDB + GITHUB CLOUD VAULT ==================== */
     const DB_NAME = 'GATE_Dibtesh_CrossDevice_Vault_v2';
@@ -1611,6 +1737,7 @@
     let isDragging = false;
     let startX = 0, startY = 0, curX = 0, curY = 0;
     let splitMode = false;
+    let keySnipMode = false;
     let pendingPart1 = null;
 
     const pdfCanvas = document.getElementById('pdfCanvas');
@@ -1702,9 +1829,9 @@
         const y = Math.min(startY, curY);
         const w = Math.abs(curX - startX);
         const h = Math.abs(curY - startY);
-        ovCtx.fillStyle = 'rgba(37, 99, 235, 0.16)';
+        ovCtx.fillStyle = keySnipMode ? 'rgba(124, 58, 237, 0.18)' : 'rgba(37, 99, 235, 0.16)';
         ovCtx.fillRect(x, y, w, h);
-        ovCtx.strokeStyle = '#2563eb';
+        ovCtx.strokeStyle = keySnipMode ? '#7c3aed' : '#2563eb';
         ovCtx.lineWidth = 3;
         ovCtx.strokeRect(x, y, w, h);
       }
@@ -1727,7 +1854,7 @@
       isDragging = true;
       startX = curX = pt.x;
       startY = curY = pt.y;
-      if (e.shiftKey) splitMode = true;
+      if (e.shiftKey && !keySnipMode) splitMode = true;
     });
 
     overlayCanvas.addEventListener('pointermove', (e) => {
@@ -1738,7 +1865,7 @@
       drawOverlayGuides();
     });
 
-    overlayCanvas.addEventListener('pointerup', (e) => {
+    overlayCanvas.addEventListener('pointerup', async (e) => {
       if (!isDragging) return;
       isDragging = false;
       overlayCanvas.releasePointerCapture(e.pointerId);
@@ -1751,47 +1878,82 @@
 
       if (w < 25 || h < 20) return;
 
+      /* Mode 1: Snipping Answer Key Table */
+      if (keySnipMode) {
+        keySnipMode = false;
+        updateModeButtonsUI();
+        document.getElementById('keySnipHud').style.display = 'none';
+        await extractAnswerKeysFromBox(x, y, w, h);
+        return;
+      }
+
+      /* Mode 2: Snipping Question */
       const cropped = cropRegion(x, y, w, h);
-      const detected = detectTypeFromCorner(x, y, w, h);
+      const detected = detectTypeFromTextLayer(x, y, w, h);
 
       if (splitMode) {
         if (!pendingPart1) {
-          pendingPart1 = { dataUrl: cropped.dataUrl, width: cropped.width, height: cropped.height, detected };
+          pendingPart1 = { dataUrl: cropped.dataUrl, width: cropped.width, height: cropped.height, detected, box: { x, y, w, h } };
           document.getElementById('splitHud').style.display = 'flex';
         } else {
-          const mergedObj = stitchAsyncHelper(pendingPart1.dataUrl, cropped.dataUrl);
           const finalMeta = detected.explicit ? detected : pendingPart1.detected;
-          addSnippedQuestion(mergedObj, finalMeta);
+          const qId = addSnippedQuestion(pendingPart1.dataUrl, finalMeta, !finalMeta.explicit);
+          stitchIntoQuestionId(qId, pendingPart1.dataUrl, cropped.dataUrl);
+          if (!finalMeta.explicit) runOCRTypeCheckForQuestion(qId, x, y, w, h);
           pendingPart1 = null;
           splitMode = false;
-          updateSplitBtnUI();
+          updateModeButtonsUI();
           document.getElementById('splitHud').style.display = 'none';
         }
       } else {
-        addSnippedQuestion(cropped.dataUrl, detected);
+        const qId = addSnippedQuestion(cropped.dataUrl, detected, !detected.explicit);
+        if (!detected.explicit) {
+          runOCRTypeCheckForQuestion(qId, x, y, w, h);
+        }
       }
     });
 
     function toggleSplitMode() {
+      keySnipMode = false;
       splitMode = !splitMode;
-      if (!splitMode) cancelSplitPart();
-      updateSplitBtnUI();
+      if (!splitMode) pendingPart1 = null;
+      updateModeButtonsUI();
+      document.getElementById('keySnipHud').style.display = 'none';
+      document.getElementById('splitHud').style.display = splitMode ? 'flex' : 'none';
     }
 
-    function cancelSplitPart() {
+    function toggleKeySnipMode(forceState) {
+      if (!pdfDoc) {
+        openAnswerKeyModal();
+        return;
+      }
+      splitMode = false;
+      pendingPart1 = null;
+      keySnipMode = (typeof forceState === 'boolean') ? forceState : !keySnipMode;
+      updateModeButtonsUI();
+      document.getElementById('splitHud').style.display = 'none';
+      document.getElementById('keySnipHud').style.display = keySnipMode ? 'flex' : 'none';
+    }
+
+    function cancelModes() {
       pendingPart1 = null;
       splitMode = false;
-      updateSplitBtnUI();
+      keySnipMode = false;
+      updateModeButtonsUI();
       document.getElementById('splitHud').style.display = 'none';
+      document.getElementById('keySnipHud').style.display = 'none';
     }
 
-    function updateSplitBtnUI() {
-      const btn = document.getElementById('splitModeBtn');
-      btn.textContent = splitMode ? '✂ 2-Part Split: ON' : '✂ 2-Part Split: OFF';
-      btn.className = splitMode ? 'btn btn-danger btn-sm' : 'btn btn-amber btn-sm';
+    function updateModeButtonsUI() {
+      const sBtn = document.getElementById('splitModeBtn');
+      sBtn.textContent = splitMode ? '✂ 2-Part: ON' : '✂ 2-Part: OFF';
+      sBtn.className = splitMode ? 'btn btn-danger btn-sm' : 'btn btn-amber btn-sm';
+
+      const kBtn = document.getElementById('keySnipModeBtn');
+      kBtn.textContent = keySnipMode ? '🔑 Drag Key Box...' : '🔑 Snip Answer Key';
+      kBtn.className = keySnipMode ? 'btn btn-danger btn-sm' : 'btn btn-purple btn-sm';
     }
 
-    /* Smart Compressed JPEG Export (Fast Cloud Sync + Sharp Diagrams) */
     function cropRegion(x, y, w, h) {
       const maxW = 1100;
       const scale = w > maxW ? (maxW / w) : 1;
@@ -1808,8 +1970,7 @@
       return { dataUrl: c.toDataURL('image/jpeg', 0.86), width: outW, height: outH };
     }
 
-    function stitchAsyncHelper(url1, url2) {
-      const id = 'q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+    function stitchIntoQuestionId(qId, url1, url2) {
       Promise.all([loadImg(url1), loadImg(url2)]).then(([i1, i2]) => {
         const c = document.createElement('canvas');
         c.width = Math.max(i1.width, i2.width);
@@ -1819,14 +1980,13 @@
         ctx.fillRect(0, 0, c.width, c.height);
         ctx.drawImage(i1, 0, 0);
         ctx.drawImage(i2, 0, i1.height + 10);
-        const target = draftQuestions.find(q => q.id === id);
+        const target = draftQuestions.find(q => q.id === qId);
         if (target) {
           target.image = c.toDataURL('image/jpeg', 0.86);
           saveLocalOnly();
           renderQueue();
         }
       });
-      return { tempId: id, fallbackUrl: url1 };
     }
 
     function loadImg(src) {
@@ -1837,32 +1997,27 @@
       });
     }
 
-    /* ==================== 4. BOTTOM-RIGHT [NAT / MSQ / MCQ] DETECTOR ==================== */
-    function detectTypeFromCorner(x, y, w, h) {
-      const boxItems = pageTextItems.filter(it =>
-        it.x >= x - 15 && it.x <= x + w + 25 &&
-        it.y >= y - 10 && it.y <= y + h + 20
-      );
-
-      const cornerItems = boxItems.filter(it =>
-        it.x >= x + w * 0.45 && it.y >= y + h * 0.60
-      );
-
-      const cornerText = cornerItems.map(i => i.str).join('').toUpperCase();
-      const fullText = boxItems.map(i => i.str).join(' ').toUpperCase();
+    /* ==================== 4. ENHANCED [MCQ / MSQ / NAT] DETECTOR (TEXT + OCR) ==================== */
+    function parseQuestionTagsFromString(rawText, hasOptionsHint = true) {
+      const upper = (rawText || '').toUpperCase();
+      const compact = upper.replace(/\s+/g, '');
 
       let type = 'MCQ';
       let explicit = false;
-      if (cornerText.includes('NAT') || /\[\s*NAT\s*\]|\(\s*NAT\s*\)/.test(fullText)) {
+
+      if (/\bNAT\b|NUMERICAL\s*ANSWER|\[NAT\]|\(NAT\)/.test(upper) || compact.includes('[NAT]') || compact.includes('(NAT)')) {
         type = 'NAT'; explicit = true;
-      } else if (cornerText.includes('MSQ') || /\[\s*MSQ\s*\]|\(\s*MSQ\s*\)/.test(fullText)) {
+      } else if (/\bMSQ\b|MULTIPLE\s*SELECT|\[MSQ\]|\(MSQ\)/.test(upper) || compact.includes('[MSQ]') || compact.includes('(MSQ)')) {
         type = 'MSQ'; explicit = true;
-      } else if (cornerText.includes('MCQ') || /\[\s*MCQ\s*\]|\(\s*MCQ\s*\)/.test(fullText)) {
+      } else if (/\bMCQ\b|MULTIPLE\s*CHOICE|\[MCQ\]|\(MCQ\)/.test(upper) || compact.includes('[MCQ]') || compact.includes('(MCQ)')) {
         type = 'MCQ'; explicit = true;
+      } else if (!hasOptionsHint && upper.trim().length > 25) {
+        // No (A) (B) (C) (D) options found in the question text => strong indicator of NAT
+        type = 'NAT'; explicit = true;
       }
 
       let marks = 1;
-      if (/2\s*MARK|\[2\]|\(2\)/.test(cornerText) || /2\s*MARKS/.test(fullText)) {
+      if (/2\s*MARK|MARKS\s*:\s*2|\[2\]|\(2\)|\+2/.test(upper)) {
         marks = 2;
       }
 
@@ -1870,19 +2025,69 @@
       return { type, marks, neg, explicit };
     }
 
-    function addSnippedQuestion(imgResult, meta) {
-      const isAsync = typeof imgResult === 'object' && imgResult.tempId;
+    function detectTypeFromTextLayer(x, y, w, h) {
+      const boxItems = pageTextItems.filter(it =>
+        it.x >= x - 20 && it.x <= x + w + 30 &&
+        it.y >= y - 15 && it.y <= y + h + 25
+      );
+
+      if (!boxItems.length) {
+        return { type: 'MCQ', marks: 1, neg: 0.33, explicit: false };
+      }
+
+      const bottomRight = boxItems.filter(it => it.x >= x + w * 0.28 && it.y >= y + h * 0.45).map(i => i.str).join(' ');
+      const topRight = boxItems.filter(it => it.x >= x + w * 0.35 && it.y <= y + h * 0.30).map(i => i.str).join(' ');
+      const fullText = boxItems.map(i => i.str).join(' ');
+
+      const hasOptions = /\(\s*A\s*\)|\(\s*B\s*\)|\bA\.\s|\bB\.\s/i.test(fullText);
+
+      // Priority: bottom-right corner -> top-right header -> full text
+      let res = parseQuestionTagsFromString(bottomRight, true);
+      if (!res.explicit) res = parseQuestionTagsFromString(topRight, true);
+      if (!res.explicit) res = parseQuestionTagsFromString(fullText, hasOptions);
+
+      return res;
+    }
+
+    async function runOCRTypeCheckForQuestion(qId, x, y, w, h) {
+      try {
+        // OCR bottom-right corner (where [NAT]/[MSQ]/[MCQ] is printed) + top-right header
+        const brText = await runOCRSubRegion(pdfCanvas, x + w * 0.35, y + h * 0.55, w * 0.65, h * 0.45, 2.5);
+        const trText = await runOCRSubRegion(pdfCanvas, x + w * 0.45, y, w * 0.55, h * 0.28, 2.2);
+        const parsed = parseQuestionTagsFromString(brText + ' ' + trText, true);
+
+        const q = draftQuestions.find(item => item.id === qId);
+        if (!q) return;
+        q.detecting = false;
+        if (parsed.explicit) {
+          q.type = parsed.type;
+          q.marks = parsed.marks;
+          q.neg = parsed.neg;
+          q.autoDetected = true;
+        }
+        saveLocalOnly();
+        renderQueue();
+      } catch (e) {
+        const q = draftQuestions.find(item => item.id === qId);
+        if (q) { q.detecting = false; renderQueue(); }
+      }
+    }
+
+    function addSnippedQuestion(imgUrl, meta, detecting = false) {
+      const id = 'q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
       draftQuestions.push({
-        id: isAsync ? imgResult.tempId : ('q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
-        image: isAsync ? imgResult.fallbackUrl : imgResult,
+        id,
+        image: imgUrl,
         type: meta.type || 'MCQ',
         marks: meta.marks || 1,
         neg: meta.neg !== undefined ? meta.neg : 0.33,
         answerKey: '',
-        autoDetected: meta.explicit
+        autoDetected: meta.explicit,
+        detecting
       });
       saveLocalOnly();
       renderQueue();
+      return id;
     }
 
     function autoDetectColumnPage() {
@@ -1908,9 +2113,15 @@
         const y1 = Math.max(0, anc.y - 26);
         const y2 = nextSameCol ? Math.max(y1 + 40, nextSameCol.y - 28) : overlayCanvas.height - 25;
         const cropped = cropRegion(x1, y1, x2 - x1, y2 - y1);
-        const detected = detectTypeFromCorner(x1, y1, x2 - x1, y2 - y1);
-        addSnippedQuestion(cropped.dataUrl, detected);
+        const detected = detectTypeFromTextLayer(x1, y1, x2 - x1, y2 - y1);
+        addSnippedQuestion(cropped.dataUrl, detected, false);
       });
+    }
+
+    function getKeyPlaceholder(type) {
+      if (type === 'NAT') return 'Num (e.g. 14.5)';
+      if (type === 'MSQ') return 'Opts (e.g. A,C)';
+      return 'Opt (A/B/C/D)';
     }
 
     function renderQueue() {
@@ -1920,7 +2131,7 @@
       if (!draftQuestions.length) {
         list.innerHTML = `<div style="text-align:center; padding:30px 14px; color:#64748b; font-size:13px;">
           Upload any 2-column GATE PDF on the left and drag with your Apple Pencil, finger, or mouse around each question.<br><br>
-          Once finished, click <b>💾 Save to Unattempted</b> to save it into your <b>📂 Unattempted Tests</b> folder for future practice on your laptop or iPad!
+          At the end of your PDF, tap <b>🔑 Snip Answer Key</b> to auto-fill all answers!
         </div>`;
         return;
       }
@@ -1930,13 +2141,17 @@
           <div class="q-card-top">
             <div>
               <strong>Q.${idx + 1}</strong>
-              ${q.autoDetected ? `<span style="background:#dcfce7; color:#15803d; font-size:10.5px; font-weight:700; padding:2px 6px; border-radius:4px; margin-left:4px;">⚡ Auto: ${q.type}</span>` : ''}
+              ${q.detecting
+                ? `<span style="background:#e0f2fe; color:#0369a1; font-size:10.5px; font-weight:700; padding:2px 6px; border-radius:4px; margin-left:4px;">⏳ OCR...</span>`
+                : q.autoDetected
+                ? `<span style="background:#dcfce7; color:#15803d; font-size:10.5px; font-weight:700; padding:2px 6px; border-radius:4px; margin-left:4px;">⚡ Auto: ${q.type}</span>`
+                : ''}
             </div>
             <button class="btn btn-danger btn-sm" onclick="removeDraftQ(${idx})">✕</button>
           </div>
           <img class="q-thumb" src="${q.image}" />
           <div class="q-controls">
-            <select class="input-box" style="padding:4px; font-size:12px;" onchange="updateDraftQ(${idx}, 'type', this.value)">
+            <select class="input-box" style="padding:4px; font-size:12px; font-weight:700;" onchange="updateDraftQ(${idx}, 'type', this.value)">
               <option value="MCQ" ${q.type==='MCQ'?'selected':''}>MCQ</option>
               <option value="MSQ" ${q.type==='MSQ'?'selected':''}>MSQ</option>
               <option value="NAT" ${q.type==='NAT'?'selected':''}>NAT</option>
@@ -1945,8 +2160,9 @@
               <option value="1" ${q.marks===1?'selected':''}>+1 Mark</option>
               <option value="2" ${q.marks===2?'selected':''}>+2 Marks</option>
             </select>
-            <input type="text" class="input-box" style="padding:4px 6px; font-size:12px;"
-              placeholder="${q.type==='NAT'?'Ans (e.g. 2.5)':'Key (A / A,C)'}"
+            <input type="${q.type==='NAT'?'text':'text'}" inputmode="${q.type==='NAT'?'decimal':'text'}"
+              class="input-box" style="padding:4px 6px; font-size:12px; font-weight:700;"
+              placeholder="${getKeyPlaceholder(q.type)}"
               value="${q.answerKey || ''}"
               onchange="updateDraftQ(${idx}, 'answerKey', this.value.trim().toUpperCase())" />
           </div>
@@ -1960,10 +2176,26 @@
     }
 
     function updateDraftQ(idx, key, val) {
-      draftQuestions[idx][key] = val;
+      const q = draftQuestions[idx];
+      if (!q) return;
+      q[key] = val;
+
       if (key === 'type') {
-        draftQuestions[idx].neg = val === 'MCQ' ? (draftQuestions[idx].marks === 2 ? 0.67 : 0.33) : 0;
+        q.neg = val === 'MCQ' ? (q.marks === 2 ? 0.67 : 0.33) : 0;
+        const curKey = (q.answerKey || '').trim();
+        if (val === 'NAT') {
+          // Clear option letters like A or A,B,C when switching to NAT
+          if (/^[A-D](\s*,\s*[A-D])*$/i.test(curKey)) q.answerKey = '';
+        } else {
+          // Clear pure numerical answers when switching to MCQ/MSQ
+          if (/^[+-]?\d+(\.\d+)?(\s*(TO|-)\s*[+-]?\d+(\.\d+)?)?$/i.test(curKey)) q.answerKey = '';
+          if (val === 'MCQ' && curKey.includes(',')) q.answerKey = curKey.split(',')[0].trim();
+        }
+        saveLocalOnly();
+        renderQueue(); // Immediately update placeholder & input mode!
+        return;
       }
+
       saveLocalOnly();
     }
 
@@ -2010,6 +2242,210 @@
       renderQueue();
     }
 
+    /* ==================== 4B. AUTOMATIC ANSWER KEY READER ==================== */
+    let parsedKeyMap = {};
+
+    function openAnswerKeyModal() {
+      document.getElementById('answerKeyModal').classList.add('open');
+      const existingTxt = document.getElementById('rawAnswerKeyText').value;
+      if (existingTxt.trim()) parseAndPreviewAnswerKeys(existingTxt);
+    }
+
+    function reconstructSpatialRows(items) {
+      if (!items.length) return '';
+      const sorted = [...items].sort((a, b) => a.y - b.y || a.x - b.x);
+      const rows = [];
+      sorted.forEach(it => {
+        const lastRow = rows[rows.length - 1];
+        if (lastRow && Math.abs(it.y - lastRow.y) <= 10) {
+          lastRow.items.push(it);
+        } else {
+          rows.push({ y: it.y, items: [it] });
+        }
+      });
+      return rows.map(r => {
+        r.items.sort((a, b) => a.x - b.x);
+        return r.items.map(i => i.str).join(' ');
+      }).join('\n');
+    }
+
+    async function extractAnswerKeysFromBox(x, y, w, h) {
+      openAnswerKeyModal();
+      const statusEl = document.getElementById('keyReaderStatus');
+      statusEl.textContent = '⏳ Reading Answer Key from snipped region...';
+
+      const boxItems = pageTextItems.filter(it =>
+        it.x >= x - 15 && it.x <= x + w + 25 &&
+        it.y >= y - 15 && it.y <= y + h + 25
+      );
+
+      let text = reconstructSpatialRows(boxItems);
+
+      // If PDF has no selectable text layer (scanned PDF), use Tesseract OCR
+      if (text.replace(/\s+/g, '').length < 6) {
+        statusEl.textContent = '⏳ Scanned PDF detected — running OCR on Answer Key box...';
+        text = await runOCRSubRegion(pdfCanvas, x, y, w, h, 2.5);
+      }
+
+      document.getElementById('rawAnswerKeyText').value = text;
+      parseAndPreviewAnswerKeys(text);
+    }
+
+    async function scanLastPagesOfPDF() {
+      if (!pdfDoc) {
+        alert('Upload a PDF first!');
+        return;
+      }
+      const statusEl = document.getElementById('keyReaderStatus');
+      statusEl.textContent = '⏳ Scanning last page of PDF for Answer Keys...';
+      const lastPage = await pdfDoc.getPage(pdfDoc.numPages);
+      const viewport = lastPage.getViewport({ scale: 2.0 });
+      const tc = await lastPage.getTextContent();
+      const items = tc.items.map(it => {
+        const tx = pdfjsLib.Util.transform(viewport.transform, it.transform);
+        return { str: it.str, x: tx[4], y: tx[5] };
+      });
+
+      let text = reconstructSpatialRows(items);
+      if (text.replace(/\s+/g, '').length < 10) {
+        // Render last page offscreen and run OCR
+        const c = document.createElement('canvas');
+        c.width = viewport.width;
+        c.height = viewport.height;
+        await lastPage.render({ canvasContext: c.getContext('2d'), viewport }).promise;
+        text = await runOCRSubRegion(c, 0, 0, c.width, c.height, 1.5);
+      }
+
+      document.getElementById('rawAnswerKeyText').value = text;
+      parseAndPreviewAnswerKeys(text);
+    }
+
+    async function handleAnswerKeyImageUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const statusEl = document.getElementById('keyReaderStatus');
+      statusEl.textContent = '⏳ Reading uploaded Answer Key image with OCR...';
+
+      const url = URL.createObjectURL(file);
+      const img = await loadImg(url);
+      const c = document.createElement('canvas');
+      c.width = img.width;
+      c.height = img.height;
+      c.getContext('2d').drawImage(img, 0, 0);
+
+      const text = await runOCRSubRegion(c, 0, 0, c.width, c.height, 2.0);
+      document.getElementById('rawAnswerKeyText').value = text;
+      parseAndPreviewAnswerKeys(text);
+      e.target.value = '';
+    }
+
+    function normalizeParsedToken(rawAns, explicitTypeHint) {
+      let ans = rawAns.trim().toUpperCase().replace(/^[\(\[\{]+|[\)\]\}]+$/g, '').trim();
+
+      // Check numeric range: e.g., 12.4 to 12.6 or 12.4 - 12.6
+      const rangeMatch = ans.match(/^([+-]?\d+(?:\.\d+)?)\s*(?:TO|-|–|:)\s*([+-]?\d+(?:\.\d+)?)$/);
+      if (rangeMatch) {
+        return { key: `${rangeMatch[1]} to ${rangeMatch[2]}`, inferredType: 'NAT' };
+      }
+
+      // Check single numeric value: e.g., 14.5 or -0.25 or 42
+      if (/^[+-]?\d+(?:\.\d+)?$/.test(ans)) {
+        return { key: ans, inferredType: 'NAT' };
+      }
+
+      // Check multi-select options: e.g., A,C or A, B, D or AC or B;D
+      const cleanedLetters = ans.replace(/[\s;\/]+/g, ',').replace(/,+/g, ',').replace(/^,|,$/g, '');
+      if (/^[A-D](?:,[A-D])+$/.test(cleanedLetters)) {
+        return { key: cleanedLetters, inferredType: 'MSQ' };
+      }
+      if (/^[A-D]{2,4}$/.test(ans)) {
+        return { key: ans.split('').join(','), inferredType: 'MSQ' };
+      }
+
+      // Single option A, B, C, or D
+      if (/^[A-D]$/.test(ans)) {
+        return { key: ans, inferredType: explicitTypeHint === 'MSQ' ? 'MSQ' : 'MCQ' };
+      }
+
+      return null;
+    }
+
+    function parseAndPreviewAnswerKeys(rawText) {
+      parsedKeyMap = {};
+      const lines = (rawText || '').split(/\r?\n/);
+
+      // Pattern matches: Q.1 / 1. / 1) / 1: / 1 - followed by optional [MCQ/MSQ/NAT] and the answer value
+      const pairRegex = /(?:^|[\s|,;])(?:Q\.?\s*)?(\d{1,3})\s*(?:[\.\)\:\-\]]|\s+)\s*(?:\[?\s*(MCQ|MSQ|NAT)\s*\]?\s*[\:\-\s]*)?(\(?[A-D](?:\s*[,;\/]\s*[A-D])+\)?|\(?[A-D]{2,4}\)?|\(?[A-D]\)?|[+-]?\d+(?:\.\d+)?\s*(?:to|-|–|:)\s*[+-]?\d+(?:\.\d+)?|[+-]?\d+(?:\.\d+)?)(?=$|[\s|,;\)\]])/gi;
+
+      lines.forEach(line => {
+        let m;
+        pairRegex.lastIndex = 0;
+        while ((m = pairRegex.exec(line)) !== null) {
+          const qNum = parseInt(m[1], 10);
+          const typeHint = m[2] ? m[2].toUpperCase() : null;
+          const norm = normalizeParsedToken(m[3], typeHint);
+          if (qNum >= 1 && qNum <= 200 && norm) {
+            parsedKeyMap[qNum] = {
+              key: norm.key,
+              type: typeHint || norm.inferredType
+            };
+          }
+        }
+      });
+
+      const count = Object.keys(parsedKeyMap).length;
+      document.getElementById('keyReaderStatus').textContent = count
+        ? `✅ Recognized ${count} Answer Key(s)! Verify below and tap Apply.`
+        : '⚠️ No Q.No → Answer pairs matched yet. Try snipping tighter around the Answer Key table or editing the text above.';
+
+      const tbody = document.getElementById('parsedKeyPreviewBody');
+      if (!count && !draftQuestions.length) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#64748b;">No keys parsed yet.</td></tr>`;
+        return;
+      }
+
+      const maxRow = Math.max(draftQuestions.length, ...Object.keys(parsedKeyMap).map(Number), 0);
+      let rowsHtml = '';
+      for (let i = 1; i <= maxRow; i++) {
+        const parsed = parsedKeyMap[i];
+        const exists = i <= draftQuestions.length;
+        rowsHtml += `
+          <tr>
+            <td><b>Q.${i}</b></td>
+            <td>${parsed ? `<span style="background:#dbeafe; color:#1e40af; padding:2px 6px; border-radius:4px; font-weight:700;">${parsed.type}</span>` : (exists ? draftQuestions[i-1].type : '—')}</td>
+            <td><b style="color:#15803d;">${parsed ? parsed.key : 'Not found'}</b></td>
+            <td>${exists ? (parsed ? '✔ Will Fill' : '⚠ Missing in Key') : 'ℹ️ Extra Key'}</td>
+          </tr>
+        `;
+      }
+      tbody.innerHTML = rowsHtml;
+    }
+
+    function applyParsedKeysToDraft() {
+      const keys = Object.keys(parsedKeyMap);
+      if (!keys.length) {
+        alert('No parsed answer keys to apply!');
+        return;
+      }
+      let appliedCount = 0;
+      keys.forEach(numStr => {
+        const idx = parseInt(numStr, 10) - 1;
+        if (draftQuestions[idx]) {
+          const entry = parsedKeyMap[numStr];
+          draftQuestions[idx].answerKey = entry.key;
+          draftQuestions[idx].type = entry.type;
+          draftQuestions[idx].neg = entry.type === 'MCQ' ? (draftQuestions[idx].marks === 2 ? 0.67 : 0.33) : 0;
+          draftQuestions[idx].autoDetected = true;
+          appliedCount++;
+        }
+      });
+
+      saveLocalOnly();
+      renderQueue();
+      document.getElementById('answerKeyModal').classList.remove('open');
+      alert(`Applied ${appliedCount} answer keys & question types automatically!`);
+    }
+
     /* ==================== SAVE TO UNATTEMPTED TESTS FOLDER ==================== */
     async function saveDraftToUnattempted() {
       if (!draftQuestions.length) {
@@ -2037,7 +2473,6 @@
         unattemptedTests.unshift(testObj);
       }
 
-      // Reset builder for next test
       draftQuestions = [];
       editingUnattemptedId = null;
       document.getElementById('testNameInput').value = '';
@@ -2237,6 +2672,7 @@
 
       const resp = examState.responses[idx] || '';
       const bar = document.getElementById('cbtResponseBar');
+      bar.innerHTML = '';
 
       if (q.type === 'MCQ') {
         bar.innerHTML = `<div class="option-group">
@@ -2254,13 +2690,39 @@
           `).join('')}
         </div>`;
       } else {
-        bar.innerHTML = `<div class="option-group">
-          <strong style="font-size:13px;">Enter Numerical Answer (NAT):</strong>
-          <input type="text" inputmode="decimal" class="input-box" style="width:180px; font-size:16px; font-weight:700;"
-            value="${resp}" placeholder="e.g. 14.25" oninput="setNAT(this.value)" />
+        bar.innerHTML = `<div class="option-group" style="width:100%; justify-content:space-between;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <strong style="font-size:13px;">Numerical Answer (NAT):</strong>
+            <input type="text" id="natInputBox" inputmode="decimal" class="input-box" style="width:165px; font-size:16px; font-weight:700;"
+              value="${resp}" placeholder="e.g. 14.25" oninput="setNAT(this.value)" />
+          </div>
+          <div class="nat-pad">
+            ${['1','2','3','4','5','6','7','8','9','0','.','-'].map(k => `
+              <button class="nat-key" onclick="appendNATKey('${k}')">${k}</button>
+            `).join('')}
+            <button class="nat-key" style="background:#fee2e2; color:#991b1b;" onclick="backspaceNATKey()">⌫</button>
+          </div>
         </div>`;
       }
       renderPalette();
+    }
+
+    function appendNATKey(ch) {
+      const cur = examState.responses[examState.currentIdx] || '';
+      if (ch === '.' && cur.includes('.')) return;
+      if (ch === '-' && cur.length > 0) return;
+      const next = cur + ch;
+      examState.responses[examState.currentIdx] = next;
+      const inp = document.getElementById('natInputBox');
+      if (inp) inp.value = next;
+    }
+
+    function backspaceNATKey() {
+      const cur = examState.responses[examState.currentIdx] || '';
+      const next = cur.slice(0, -1);
+      examState.responses[examState.currentIdx] = next;
+      const inp = document.getElementById('natInputBox');
+      if (inp) inp.value = next;
     }
 
     function setExamZoom(mode) {
@@ -2353,8 +2815,8 @@
       if (q.type === 'NAT') {
         const u = parseFloat(userAns);
         if (isNaN(u)) return 'wrong';
-        if (q.answerKey.includes('TO') || q.answerKey.includes('-')) {
-          const parts = q.answerKey.split(/TO|–|-/).map(s => parseFloat(s.trim()));
+        if (/TO|–|-/.test(q.answerKey) && !/^-?\d+(\.\d+)?$/.test(q.answerKey.trim())) {
+          const parts = q.answerKey.split(/TO|–|-/i).map(s => parseFloat(s.trim()));
           if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
             return (u >= parts[0] && u <= parts[1]) ? 'correct' : 'wrong';
           }
@@ -2405,7 +2867,6 @@
         questions: detailed
       };
 
-      // Move out of Unattempted folder once completed
       if (examState.sourceUnattemptedId) {
         deletedIds.push(examState.sourceUnattemptedId);
         unattemptedTests = unattemptedTests.filter(t => t.id !== examState.sourceUnattemptedId);
@@ -2458,7 +2919,7 @@
       const grid = document.getElementById('archiveTestGrid');
       if (!list.length) {
         grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:40px; background:#fff; border-radius:12px; border:1px dashed #cbd5e1; color:#64748b;">
-          No attempted tests found in this folder yet. Submit a test from <b>📂 Unattempted Tests</b> to see it here!
+          No attempted tests found in this folder yet. Submit a test from <b>📂 Unattempted</b> to see it here!
         </div>`;
         return;
       }
