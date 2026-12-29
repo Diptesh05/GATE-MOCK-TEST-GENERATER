@@ -980,7 +980,8 @@
               <button id="keySnipModeBtn" class="btn btn-purple btn-sm" onclick="toggleKeySnipMode()">
                 🔑 Snip Answer Key
               </button>
-              <button class="btn btn-sm" onclick="autoDetectColumnPage()">⚡ Auto 2-Col</button>
+             <button id="twoColBtn" class="btn btn-sm" onclick="toggleTwoColMode()">2-Col: OFF</button>
+             <button class="btn btn-sm" onclick="autoDetectColumnPage()">⚡ Auto-Cut</button>
             </div>
           </div>
 
@@ -2094,27 +2095,35 @@
       renderQueue();
       return id;
     }
+let twoColMode = false;
+function toggleTwoColMode() {
+  twoColMode = !twoColMode;
+  const btn = document.getElementById('twoColBtn');
+  if (btn) btn.textContent = twoColMode ? '2-Col: ON' : '2-Col: OFF';
+  if (typeof redrawOverlay === 'function') redrawOverlay();
+}
 
-    function autoDetectColumnPage() {
-      if (!pdfDoc || !pageTextItems.length) {
-        alert('Upload a text-based GATE PDF first to use 2-Column Auto-Detect.');
-        return;
-      }
-      const midX = overlayCanvas.width / 2;
-      const qAnchors = pageTextItems
-        .filter(it => /^Q\.?\s*\d+/i.test(it.str.trim()))
-        .map(it => ({ ...it, col: it.x < midX ? 0 : 1 }))
-        .sort((a, b) => a.col - b.col || a.y - b.y);
+function autoDetectColumnPage() {
+  if (!pdfDoc || !pageTextItems.length) {
+    alert('Upload a text-based GATE PDF first to use Auto-Cut.');
+    return;
+  }
+  const midX = overlayCanvas.width / 2;
+  const qAnchors = pageTextItems
+    .filter(it => /^Q\.?\s*\d+/i.test(it.str.trim()))
+    .map(it => ({ ...it, col: twoColMode ? (it.x < midX ? 0 : 1) : 0 }))
+    .sort((a, b) => a.col - b.col || a.y - b.y);
 
-      if (!qAnchors.length) {
-        alert('No explicit "Q.1 / Q.2" text anchors found on this page. Drag boxes directly over questions.');
-        return;
-      }
+  if (!qAnchors.length) {
+    alert('No explicit "Q.1 / Q.2" text anchors found on this page. Drag boxes directly over questions.');
+    return;
+  }
 
-      qAnchors.forEach((anc, idx) => {
-        const nextSameCol = qAnchors.slice(idx + 1).find(n => n.col === anc.col);
-        const x1 = anc.col === 0 ? 20 : midX + 5;
-        const x2 = anc.col === 0 ? midX - 5 : overlayCanvas.width - 20;
+  qAnchors.forEach((anc, idx) => {
+    const nextSameCol = qAnchors.slice(idx + 1).find(n => n.col === anc.col);
+    const x1 = twoColMode ? (anc.col === 0 ? 20 : midX + 5) : 20;
+    const x2 = twoColMode ? (anc.col === 0 ? midX - 5 : overlayCanvas.width - 20) : overlayCanvas.width - 20;
+    const y1 = Math.max(0, anc.y - 26);
         const y1 = Math.max(0, anc.y - 26);
         const y2 = nextSameCol ? Math.max(y1 + 40, nextSameCol.y - 28) : overlayCanvas.height - 25;
         const cropped = cropRegion(x1, y1, x2 - x1, y2 - y1);
